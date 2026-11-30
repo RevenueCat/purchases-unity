@@ -8,6 +8,12 @@
 * [AUTOMATIC BUMP] Updates purchases-hybrid-common to 21.0.0 ([#57](https://github.com/RevenueCat/purchases-unity_internal/pull/57)) via RevenueCat Git Bot ([@RCGitBot](https://github.com/RCGitBot))
 * [AUTOMATIC BUMP] Updates purchases-hybrid-common to 20.15.0 via RevenueCat Git Bot (@RCGitBot)
 
+## 10.0.8
+## RevenueCat SDK
+### 📦 Dependency Updates
+* Update purchases-hybrid-common from 20.14.0 to 20.16.0.
+  * [iOS 5.105.0](https://github.com/RevenueCat/purchases-ios/releases/tag/5.105.0)
+
 ## 10.0.7
 ## RevenueCat SDK
 ### 🐞 Bugfixes
@@ -167,6 +173,38 @@ This release updates the Android SDK dependency from v10 to [v11](https://github
 ## RevenueCatUI SDK
 ### 🔄 Other Changes
 * Remove the nullable StoreTransaction note from OnPurchaseCompleted (#1131) via Álvaro Brey (@AlvaroBrey)
+
+## 9.16.4
+## RevenueCat SDK
+### 📦 Dependency Updates
+* Updates purchases-hybrid-common to 19.17.2
+  * [Android 10.30.3](https://github.com/RevenueCat/purchases-android/releases/tag/10.30.3)
+
+### 🔄 Other Changes
+* chore(deps): bump fastlane-plugin-revenuecat_internal to `52a8b95` ([#1208](https://github.com/RevenueCat/purchases-unity/pull/1208)) via dependabot[bot] (@dependabot[bot])
+* ci: stop storing test output as artifacts ([#1211](https://github.com/RevenueCat/purchases-unity/pull/1211)) via Rick (@rickvdl)
+
+## 9.16.3
+## RevenueCat SDK
+### 🐞 Bugfixes
+* Fix Android 14 paywall system bars while preserving navigation margins ([#1191](https://github.com/RevenueCat/purchases-unity/pull/1191)) via Cesar de la Vega (@vegaro)
+
+## 9.16.2
+## RevenueCat SDK
+### 🐞 Bugfixes
+* Fix exit offers not showing on Android ([#1164](https://github.com/RevenueCat/purchases-unity/pull/1164)) via Cesar de la Vega (@vegaro)
+### 📦 Dependency Updates
+* Update purchases-hybrid-common to 19.17.1
+  * [Android 10.30.2](https://github.com/RevenueCat/purchases-android/releases/tag/10.30.2)
+
+### 🔄 Other Changes
+* Fix Android Maestro exit offer dismissal tap ([#1181](https://github.com/RevenueCat/purchases-unity/pull/1181)) via Cesar de la Vega (@vegaro)
+* Restrict GitHub tokens to the jobs that need them ([#1194](https://github.com/RevenueCat/purchases-unity/pull/1194)) via Antonio Pallares (@ajpallares)
+
+## 9.16.1
+## RevenueCat SDK
+### 🐞 Bugfixes
+* fix(paywalls): keep system bars hidden on the Android paywall dialog in fullscreen games ([#1176](https://github.com/RevenueCat/purchases-unity/pull/1176)) via andsolleiro (@andsolleiro)
 
 ## 9.16.0
 ## RevenueCat SDK
