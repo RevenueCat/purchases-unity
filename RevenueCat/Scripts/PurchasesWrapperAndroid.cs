@@ -89,24 +89,31 @@ public class PurchasesWrapperAndroid : IPurchasesWrapper
 
     public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy, Purchases.StoreKitVersion storeKitVersion,
         string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson, bool shouldShowInAppMessagesAutomatically,
-        bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool automaticDeviceIdentifierCollectionEnabled,
-        string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+        bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled,
+        string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
         Setup(gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion, userDefaultsSuiteName, useAmazon,
             dangerousSettingsJson, shouldShowInAppMessagesAutomatically, Purchases.EntitlementVerificationMode.Disabled, pendingTransactionsForPrepaidPlansEnabled,
             diagnosticsEnabled, automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride,
-            useExternalPurchaseCustomLinks, enableExternalPurchasesInSimulator);
+            useExternalPurchaseCustomLinks, enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode);
     }
 
     public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy, Purchases.StoreKitVersion storeKitVersion,
         string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson, bool shouldShowInAppMessagesAutomatically,
         Purchases.EntitlementVerificationMode entitlementVerificationMode, bool pendingTransactionsForPrepaidPlansEnabled,
-        bool diagnosticsEnabled, bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
-        bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+        bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+        bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
-        CallPurchases("setup", apiKey, appUserId, gameObject, purchasesAreCompletedBy.Name(), userDefaultsSuiteName, useAmazon, shouldShowInAppMessagesAutomatically,
-            dangerousSettingsJson, entitlementVerificationMode.Name(), pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
-            automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride);
+        using (var automaticDeviceIdentifierCollectionEnabledObject = automaticDeviceIdentifierCollectionEnabled.HasValue
+                   ? new AndroidJavaObject("java.lang.Boolean", automaticDeviceIdentifierCollectionEnabled.Value)
+                   : null)
+        {
+            CallPurchases("setup", apiKey, appUserId, gameObject, purchasesAreCompletedBy.Name(), userDefaultsSuiteName, useAmazon, shouldShowInAppMessagesAutomatically,
+                dangerousSettingsJson, entitlementVerificationMode.Name(), pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
+                automaticDeviceIdentifierCollectionEnabledObject, preferredUILocaleOverride, deviceIdentifierCollectionMode?.Value);
+        }
     }
 
     public void RestorePurchases()

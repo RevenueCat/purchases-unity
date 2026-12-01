@@ -97,8 +97,9 @@ public class PurchasesWrapper {
                              String entitlementVerificationMode,
                              boolean pendingTransactionsForPrepaidPlansEnabled,
                              boolean diagnosticsEnabled,
-                             boolean automaticDeviceIdentifierCollectionEnabled,
-                             String preferredUILocaleOverride) {
+                             Boolean automaticDeviceIdentifierCollectionEnabled,
+                             String preferredUILocaleOverride,
+                             String deviceIdentifierCollectionMode) {
         PurchasesWrapper.gameObject = gameObject;
         PlatformInfo platformInfo = new PlatformInfo(PLATFORM_NAME, PLUGIN_VERSION);
         Store store = useAmazon ? Store.AMAZON : Store.PLAY_STORE;
@@ -106,7 +107,8 @@ public class PurchasesWrapper {
         CommonKt.configure(UnityPlayer.currentActivity, apiKey, appUserId, purchasesAreCompletedBy, platformInfo, store,
                 dangerousSettings, shouldShowInAppMessagesAutomatically, entitlementVerificationMode,
                 pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
-                automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride);
+                automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, null, null,
+                deviceIdentifierCollectionMode);
         Purchases.getSharedInstance().setUpdatedCustomerInfoListener(listener);
     }
 

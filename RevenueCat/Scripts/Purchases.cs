@@ -199,9 +199,9 @@ public partial class Purchases : MonoBehaviour
             purchasesConfiguration.PurchasesAreCompletedBy, purchasesConfiguration.StoreKitVersion, purchasesConfiguration.UserDefaultsSuiteName,
             purchasesConfiguration.UseAmazon, dangerousSettings, purchasesConfiguration.ShouldShowInAppMessagesAutomatically,
             purchasesConfiguration.EntitlementVerificationMode, purchasesConfiguration.PendingTransactionsForPrepaidPlansEnabled,
-            purchasesConfiguration.DiagnosticsEnabled, purchasesConfiguration.AutomaticDeviceIdentifierCollectionEnabled,
+            purchasesConfiguration.DiagnosticsEnabled, purchasesConfiguration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled,
             purchasesConfiguration.PreferredUILocaleOverride, purchasesConfiguration.UseExternalPurchaseCustomLinks,
-            purchasesConfiguration.EnableExternalPurchasesInSimulator);
+            purchasesConfiguration.EnableExternalPurchasesInSimulator, purchasesConfiguration.DeviceIdentifierCollectionMode);
     }
 
     private bool IsAndroidEmulator()

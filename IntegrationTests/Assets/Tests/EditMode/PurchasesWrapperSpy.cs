@@ -35,14 +35,15 @@ namespace RevenueCat.Tests
             Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy, Purchases.StoreKitVersion storeKitVersion,
             string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
             bool shouldShowInAppMessagesAutomatically, bool pendingTransactionsForPrepaidPlansEnabled,
-            bool diagnosticsEnabled, bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
-            bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+            bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+            bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+            Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
         {
             Record(nameof(Setup), gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion,
                 userDefaultsSuiteName, useAmazon, dangerousSettingsJson, shouldShowInAppMessagesAutomatically,
                 pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
                 automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, useExternalPurchaseCustomLinks,
-                enableExternalPurchasesInSimulator);
+                enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode);
         }
 
         public void Setup(string gameObject, string apiKey, string appUserId,
@@ -51,14 +52,15 @@ namespace RevenueCat.Tests
             bool shouldShowInAppMessagesAutomatically,
             Purchases.EntitlementVerificationMode entitlementVerificationMode,
             bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled,
-            bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
-            bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+            bool? automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+            bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+            Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
         {
             Record(nameof(Setup), gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion,
                 userDefaultsSuiteName, useAmazon, dangerousSettingsJson, shouldShowInAppMessagesAutomatically,
                 entitlementVerificationMode, pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
                 automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, useExternalPurchaseCustomLinks,
-                enableExternalPurchasesInSimulator);
+                enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode);
         }
 
         public void GetStorefront() => Record(nameof(GetStorefront));

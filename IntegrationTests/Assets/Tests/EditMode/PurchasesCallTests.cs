@@ -41,6 +41,7 @@ namespace RevenueCat.Tests
                 .SetPendingTransactionsForPrepaidPlansEnabled(true)
                 .SetDiagnosticsEnabled(true)
                 .SetAutomaticDeviceIdentifierCollectionEnabled(false)
+                .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.Functional)
                 .SetPreferredUILocaleOverride("de_DE")
                 .SetUseExternalPurchaseCustomLinks(true)
                 .SetEnableExternalPurchasesInSimulator(false)
@@ -48,7 +49,7 @@ namespace RevenueCat.Tests
 
             _purchases.Configure(configuration);
 
-            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 16);
+            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 17);
             Assert.That(invocation.Arguments[0], Is.EqualTo(_gameObject.name));
             Assert.That(invocation.Arguments[1], Is.EqualTo("test_api_key"));
             Assert.That(invocation.Arguments[2], Is.EqualTo("app_user_id"));
@@ -67,6 +68,7 @@ namespace RevenueCat.Tests
             Assert.That(invocation.Arguments[13], Is.EqualTo("de_DE"));
             Assert.That(invocation.Arguments[14], Is.True);
             Assert.That(invocation.Arguments[15], Is.False);
+            Assert.That(invocation.Arguments[16], Is.SameAs(Purchases.DeviceIdentifierCollectionMode.Functional));
         }
 
         [Test]
@@ -76,7 +78,7 @@ namespace RevenueCat.Tests
 
             _purchases.Configure((string)null);
 
-            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 16);
+            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 17);
             Assert.That(invocation.Arguments[10], Is.True);
         }
 
@@ -89,7 +91,7 @@ namespace RevenueCat.Tests
 
             _purchases.Configure(configuration);
 
-            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 16);
+            var invocation = AssertOnlyInvocation(nameof(IPurchasesWrapper.Setup), 17);
             Assert.That(invocation.Arguments[0], Is.EqualTo(_gameObject.name));
             Assert.That(invocation.Arguments[1], Is.EqualTo("test_api_key"));
             Assert.That(invocation.Arguments[2], Is.Null);
@@ -105,10 +107,11 @@ namespace RevenueCat.Tests
                 Is.EqualTo(Purchases.EntitlementVerificationMode.Informational));
             Assert.That(invocation.Arguments[10], Is.False);
             Assert.That(invocation.Arguments[11], Is.False);
-            Assert.That(invocation.Arguments[12], Is.True);
+            Assert.That(invocation.Arguments[12], Is.Null);
             Assert.That(invocation.Arguments[13], Is.Null);
             Assert.That(invocation.Arguments[14], Is.False);
             Assert.That(invocation.Arguments[15], Is.True);
+            Assert.That(invocation.Arguments[16], Is.Null);
         }
 
         private PurchasesWrapperSpy.Invocation AssertOnlyInvocation(string method, int argumentCount)

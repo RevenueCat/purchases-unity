@@ -34,7 +34,10 @@ public partial class Purchases
         public readonly EntitlementVerificationMode EntitlementVerificationMode;
         public readonly bool PendingTransactionsForPrepaidPlansEnabled;
         public readonly bool DiagnosticsEnabled;
+        [Obsolete("Deprecated, use DeviceIdentifierCollectionMode instead.")]
         public readonly bool AutomaticDeviceIdentifierCollectionEnabled;
+        internal readonly bool? ConfiguredAutomaticDeviceIdentifierCollectionEnabled;
+        public readonly DeviceIdentifierCollectionMode DeviceIdentifierCollectionMode;
         public readonly string PreferredUILocaleOverride;
         /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
         public readonly bool UseExternalPurchaseCustomLinks;
@@ -44,8 +47,8 @@ public partial class Purchases
         private PurchasesConfiguration(string apiKey, string appUserId, PurchasesAreCompletedBy purchasesAreCompletedBy, string userDefaultsSuiteName,
             bool useAmazon, DangerousSettings dangerousSettings, StoreKitVersion storeKitVersion, bool shouldShowInAppMessagesAutomatically,
             EntitlementVerificationMode entitlementVerificationMode, bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled,
-            bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks,
-            bool enableExternalPurchasesInSimulator)
+            bool? automaticDeviceIdentifierCollectionEnabled, DeviceIdentifierCollectionMode deviceIdentifierCollectionMode,
+            string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
         {
             ApiKey = apiKey;
             AppUserId = appUserId;
@@ -58,7 +61,13 @@ public partial class Purchases
             EntitlementVerificationMode = entitlementVerificationMode;
             PendingTransactionsForPrepaidPlansEnabled = pendingTransactionsForPrepaidPlansEnabled;
             DiagnosticsEnabled = diagnosticsEnabled;
-            AutomaticDeviceIdentifierCollectionEnabled = automaticDeviceIdentifierCollectionEnabled;
+#pragma warning disable CS0618
+            AutomaticDeviceIdentifierCollectionEnabled = deviceIdentifierCollectionMode != null
+                ? deviceIdentifierCollectionMode == DeviceIdentifierCollectionMode.Automatic
+                : automaticDeviceIdentifierCollectionEnabled ?? true;
+#pragma warning restore CS0618
+            ConfiguredAutomaticDeviceIdentifierCollectionEnabled = automaticDeviceIdentifierCollectionEnabled;
+            DeviceIdentifierCollectionMode = deviceIdentifierCollectionMode;
             PreferredUILocaleOverride = preferredUILocaleOverride;
             UseExternalPurchaseCustomLinks = useExternalPurchaseCustomLinks;
             EnableExternalPurchasesInSimulator = enableExternalPurchasesInSimulator;
@@ -96,7 +105,8 @@ public partial class Purchases
             private EntitlementVerificationMode _entitlementVerificationMode = EntitlementVerificationMode.Informational;
             private bool _pendingTransactionsForPrepaidPlansEnabled;
             private bool _diagnosticsEnabled;
-            private bool _automaticDeviceIdentifierCollectionEnabled = true;
+            private bool? _automaticDeviceIdentifierCollectionEnabled;
+            private DeviceIdentifierCollectionMode _deviceIdentifierCollectionMode;
             private string _preferredUILocaleOverride;
             private bool _useExternalPurchaseCustomLinks;
             private bool _enableExternalPurchasesInSimulator = true;
@@ -117,8 +127,8 @@ public partial class Purchases
                 return new PurchasesConfiguration(_apiKey, _appUserId, _purchasesAreCompletedBy, _userDefaultsSuiteName,
                     _useAmazon, _dangerousSettings, _storeKitVersion, _shouldShowInAppMessagesAutomatically,
                     _entitlementVerificationMode, _pendingTransactionsForPrepaidPlansEnabled, _diagnosticsEnabled,
-                    _automaticDeviceIdentifierCollectionEnabled, _preferredUILocaleOverride, _useExternalPurchaseCustomLinks,
-                    _enableExternalPurchasesInSimulator);
+                    _automaticDeviceIdentifierCollectionEnabled, _deviceIdentifierCollectionMode, _preferredUILocaleOverride,
+                    _useExternalPurchaseCustomLinks, _enableExternalPurchasesInSimulator);
             }
 
             public Builder SetAppUserId(string appUserId)
@@ -191,9 +201,21 @@ public partial class Purchases
             /// as required by some attribution networks. Identifiers are only collected if the user has not limited
             /// ad tracking on their device. Enabled by default.
             /// </summary>
+            [Obsolete("Deprecated, use SetDeviceIdentifierCollectionMode instead.")]
             public Builder SetAutomaticDeviceIdentifierCollectionEnabled(bool automaticDeviceIdentifierCollectionEnabled)
             {
                 _automaticDeviceIdentifierCollectionEnabled = automaticDeviceIdentifierCollectionEnabled;
+                return this;
+            }
+
+            /// <summary>
+            /// Sets which device identifiers the SDK collects and sends on its own. Takes precedence over
+            /// <see cref="SetAutomaticDeviceIdentifierCollectionEnabled"/>. Defaults to
+            /// <see cref="Purchases.DeviceIdentifierCollectionMode.Automatic"/>.
+            /// </summary>
+            public Builder SetDeviceIdentifierCollectionMode(DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
+            {
+                _deviceIdentifierCollectionMode = deviceIdentifierCollectionMode;
                 return this;
             }
 
@@ -238,6 +260,7 @@ public partial class Purchases
 
         }
 
+#pragma warning disable CS0618
         public override string ToString()
         {
             return
@@ -253,9 +276,11 @@ public partial class Purchases
                 $"{nameof(PendingTransactionsForPrepaidPlansEnabled)}: {PendingTransactionsForPrepaidPlansEnabled}\n" +
                 $"{nameof(DiagnosticsEnabled)}: {DiagnosticsEnabled}\n" +
                 $"{nameof(AutomaticDeviceIdentifierCollectionEnabled)}: {AutomaticDeviceIdentifierCollectionEnabled}\n" +
+                $"{nameof(DeviceIdentifierCollectionMode)}: {DeviceIdentifierCollectionMode}\n" +
                 $"{nameof(PreferredUILocaleOverride)}: {PreferredUILocaleOverride}\n" +
                 $"{nameof(UseExternalPurchaseCustomLinks)}: {UseExternalPurchaseCustomLinks}\n" +
                 $"{nameof(EnableExternalPurchasesInSimulator)}: {EnableExternalPurchasesInSimulator}\n";
         }
+#pragma warning restore CS0618
     }
 }

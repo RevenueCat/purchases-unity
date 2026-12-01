@@ -12,31 +12,35 @@ public class PurchasesWrapperiOS : IPurchasesWrapper
                                                  string storeKitVersion, string userDefaultsSuiteName,
                                                  string dangerousSettingsJson, bool shouldShowInAppMessagesAutomatically,
                                                  string entitlementVerificationMode, bool diagnosticsEnabled,
-                                                 bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
-                                                 bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator);
+                                                 int automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+                                                 bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+                                                 string deviceIdentifierCollectionMode);
     public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
         Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
         bool shouldShowInAppMessagesAutomatically, bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled,
-        bool automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
-        bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+        bool? automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+        bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
         Setup(gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion,
             userDefaultsSuiteName, useAmazon, dangerousSettingsJson, shouldShowInAppMessagesAutomatically,
             Purchases.EntitlementVerificationMode.Disabled, pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
             automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, useExternalPurchaseCustomLinks,
-            enableExternalPurchasesInSimulator);
+            enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode);
     }
 
     public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
         Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
         bool shouldShowInAppMessagesAutomatically, Purchases.EntitlementVerificationMode entitlementVerificationMode,
-        bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool automaticDeviceIdentifierCollectionEnabled,
-        string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+        bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled,
+        string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
         _RCSetupPurchases(gameObject, apiKey, appUserId, purchasesAreCompletedBy.Name(), storeKitVersion.Name(),
             userDefaultsSuiteName, dangerousSettingsJson, shouldShowInAppMessagesAutomatically, entitlementVerificationMode.Name(),
-            diagnosticsEnabled, automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride,
-            useExternalPurchaseCustomLinks, enableExternalPurchasesInSimulator);
+            diagnosticsEnabled, automaticDeviceIdentifierCollectionEnabled.HasValue ? (automaticDeviceIdentifierCollectionEnabled.Value ? 1 : 0) : -1,
+            preferredUILocaleOverride, useExternalPurchaseCustomLinks, enableExternalPurchasesInSimulator,
+            deviceIdentifierCollectionMode?.Value);
     }
 
     [DllImport("__Internal")]

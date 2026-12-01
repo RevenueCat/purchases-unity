@@ -228,6 +228,7 @@ public class PurchasesAPITests : MonoBehaviour
             .SetPendingTransactionsForPrepaidPlansEnabled(true)
             .SetDiagnosticsEnabled(true)
             .SetAutomaticDeviceIdentifierCollectionEnabled(false)
+            .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.Functional)
             .SetPreferredUILocaleOverride("de_DE")
             .SetUseExternalPurchaseCustomLinks(true)
             .SetEnableExternalPurchasesInSimulator(false)

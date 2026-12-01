@@ -24,6 +24,8 @@ namespace RevenueCat.Tests
             Assert.That(configuration.PendingTransactionsForPrepaidPlansEnabled, Is.False);
             Assert.That(configuration.DiagnosticsEnabled, Is.False);
             Assert.That(configuration.AutomaticDeviceIdentifierCollectionEnabled, Is.True);
+            Assert.That(configuration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled, Is.Null);
+            Assert.That(configuration.DeviceIdentifierCollectionMode, Is.Null);
             Assert.That(configuration.PreferredUILocaleOverride, Is.Null);
             Assert.That(configuration.UseExternalPurchaseCustomLinks, Is.False);
             Assert.That(configuration.EnableExternalPurchasesInSimulator, Is.True);
@@ -46,6 +48,7 @@ namespace RevenueCat.Tests
                 .SetPendingTransactionsForPrepaidPlansEnabled(true)
                 .SetDiagnosticsEnabled(true)
                 .SetAutomaticDeviceIdentifierCollectionEnabled(false)
+                .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.ManualOnly)
                 .SetPreferredUILocaleOverride("de_DE")
                 .SetUseExternalPurchaseCustomLinks(true)
                 .SetEnableExternalPurchasesInSimulator(false)
@@ -62,9 +65,35 @@ namespace RevenueCat.Tests
             Assert.That(configuration.PendingTransactionsForPrepaidPlansEnabled, Is.True);
             Assert.That(configuration.DiagnosticsEnabled, Is.True);
             Assert.That(configuration.AutomaticDeviceIdentifierCollectionEnabled, Is.False);
+            Assert.That(configuration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled, Is.False);
+            Assert.That(configuration.DeviceIdentifierCollectionMode,
+                Is.SameAs(Purchases.DeviceIdentifierCollectionMode.ManualOnly));
             Assert.That(configuration.PreferredUILocaleOverride, Is.EqualTo("de_DE"));
             Assert.That(configuration.UseExternalPurchaseCustomLinks, Is.True);
             Assert.That(configuration.EnableExternalPurchasesInSimulator, Is.False);
+        }
+
+        [Test]
+        public void AutomaticDeviceIdentifierCollectionEnabledFollowsDeviceIdentifierCollectionMode()
+        {
+            var functional = Purchases.PurchasesConfiguration.Builder.Init("test_api_key")
+                .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.Functional)
+                .Build();
+            var automatic = Purchases.PurchasesConfiguration.Builder.Init("test_api_key")
+                .SetAutomaticDeviceIdentifierCollectionEnabled(false)
+                .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.Automatic)
+                .Build();
+
+            Assert.That(functional.AutomaticDeviceIdentifierCollectionEnabled, Is.False);
+            Assert.That(automatic.AutomaticDeviceIdentifierCollectionEnabled, Is.True);
+        }
+
+        [Test]
+        public void DeviceIdentifierCollectionModesCarryWireNames()
+        {
+            Assert.That(Purchases.DeviceIdentifierCollectionMode.Automatic.Value, Is.EqualTo("AUTOMATIC"));
+            Assert.That(Purchases.DeviceIdentifierCollectionMode.Functional.Value, Is.EqualTo("FUNCTIONAL"));
+            Assert.That(Purchases.DeviceIdentifierCollectionMode.ManualOnly.Value, Is.EqualTo("MANUAL_ONLY"));
         }
 
         [Test]

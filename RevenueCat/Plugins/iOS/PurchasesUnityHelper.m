@@ -85,10 +85,11 @@ purchasesAreCompletedBy:(NSString *)purchasesAreCompletedBy
  shouldShowInAppMessagesAutomatically:(BOOL)shouldShowInAppMessagesAutomatically
  entitlementVerificationMode:(nullable NSString *)entitlementVerificationMode
  diagnosticsEnabled:(BOOL)diagnosticsEnabled
- automaticDeviceIdentifierCollectionEnabled:(BOOL)automaticDeviceIdentifierCollectionEnabled
+ automaticDeviceIdentifierCollectionEnabled:(nullable NSNumber *)automaticDeviceIdentifierCollectionEnabled
  preferredUILocaleOverride:(nullable NSString *)preferredUILocaleOverride
  useExternalPurchaseCustomLinks:(BOOL)useExternalPurchaseCustomLinks
- enableExternalPurchasesInSimulator:(BOOL)enableExternalPurchasesInSimulator {
+ enableExternalPurchasesInSimulator:(BOOL)enableExternalPurchasesInSimulator
+ deviceIdentifierCollectionMode:(nullable NSString *)deviceIdentifierCollectionMode {
     self.products = nil;
     self.gameObject = nil;
 
@@ -120,7 +121,10 @@ shouldShowInAppMessagesAutomatically:shouldShowInAppMessagesAutomatically
 automaticDeviceIdentifierCollectionEnabled:automaticDeviceIdentifierCollectionEnabled
                      preferredLocale:preferredUILocaleOverride
       useExternalPurchaseCustomLinks:useExternalPurchaseCustomLinks
-  enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator];
+  enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator
+                          iamEnabled:NO
+                 keychainAccessGroup:nil
+      deviceIdentifierCollectionMode:deviceIdentifierCollectionMode];
 
     self.gameObject = gameObject;
     [[RCPurchases sharedPurchases] setDelegate:self];
@@ -921,10 +925,11 @@ void _RCSetupPurchases(const char *gameObject,
                        const BOOL shouldShowInAppMessagesAutomatically,
                        const char *entitlementVerificationMode,
                        const BOOL diagnosticsEnabled,
-                       const BOOL automaticDeviceIdentifierCollectionEnabled,
+                       const int automaticDeviceIdentifierCollectionEnabled,
                        const char *preferredUILocaleOverride,
                        const BOOL useExternalPurchaseCustomLinks,
-                       const BOOL enableExternalPurchasesInSimulator) {
+                       const BOOL enableExternalPurchasesInSimulator,
+                       const char *deviceIdentifierCollectionMode) {
     [_RCUnityHelperShared() setupPurchases:convertCString(apiKey)
                                  appUserID:convertCString(appUserID)
                                 gameObject:convertCString(gameObject)
@@ -935,10 +940,11 @@ void _RCSetupPurchases(const char *gameObject,
       shouldShowInAppMessagesAutomatically:shouldShowInAppMessagesAutomatically
                entitlementVerificationMode:convertCString(entitlementVerificationMode)
                         diagnosticsEnabled:diagnosticsEnabled
-automaticDeviceIdentifierCollectionEnabled:automaticDeviceIdentifierCollectionEnabled
+automaticDeviceIdentifierCollectionEnabled:automaticDeviceIdentifierCollectionEnabled < 0 ? nil : @(automaticDeviceIdentifierCollectionEnabled == 1)
                  preferredUILocaleOverride:convertCString(preferredUILocaleOverride)
             useExternalPurchaseCustomLinks:useExternalPurchaseCustomLinks
-        enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator];
+        enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator
+            deviceIdentifierCollectionMode:convertCString(deviceIdentifierCollectionMode)];
 }
 
 void _RCGetStorefront() {
