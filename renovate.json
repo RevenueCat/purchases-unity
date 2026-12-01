@@ -1,4 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>RevenueCat/renovate"]
+  "extends": ["github>RevenueCat/renovate"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/install-upm-cli\\.sh$/"],
+      "matchStrings": ["UPM_CLI_VERSION=\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "unity-upm-cli",
+      "datasourceTemplate": "custom.unity_upm_cli"
+    }
+  ],
+  "customDatasources": {
+    "unity_upm_cli": {
+      "defaultRegistryUrlTemplate": "https://cdn.packages.unity.com/upm-cli/latest.txt",
+      "format": "plain"
+    }
+  },
+  "packageRules": [
+    {
+      "matchDatasources": ["custom.unity_upm_cli"],
+      "enabled": true,
+      "groupName": "unity-upm-cli",
+      "prBodyNotes": [
+        "Renovate only updates the version, so `check-upm-cli-install` fails until `UPM_CLI_SHA256` in `scripts/install-upm-cli.sh` is set to the checksum of the new `upm-linux-x64.zip`."
+      ]
+    }
+  ]
 }

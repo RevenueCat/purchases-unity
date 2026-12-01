@@ -18,6 +18,9 @@ Purchases.unitypackage
 PurchasesUI.unitypackage
 PurchasesAdMob.unitypackage
 Purchases-UnityIAP.unitypackage
+com.revenuecat.purchases-unity.tgz
+com.revenuecat.purchases-ui-unity.tgz
+com.revenuecat.purchases-admob-unity.tgz
 IntegrationTests/buildiOS/
 **.log
 

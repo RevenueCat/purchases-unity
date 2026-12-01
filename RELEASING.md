@@ -35,6 +35,14 @@ Automatic Releasing using your machine
 5. The rest will be performed automatically by CircleCI. If the automation fails, you can revert to manually calling `bundle exec fastlane deploy`.
 6. The release PR is merged automatically once the release is published. Merge the bump to the next snapshot version PR right after.
 
+Signed UPM packages
+=========
+Unity 6.3 and later check UPM packages for a signature, so the release also signs the UPM packages. The `sign-upm-packages` job runs `scripts/create-signed-upm-packages.sh`, which packs `RevenueCat`, `RevenueCatUI` and `RevenueCatAdMob` with Unity's Package Manager CLI and signs them for RevenueCat's Unity organization. The credentials are in the `unity-package-signing` CircleCI context: `UPM_ORG_ID`, plus the `UPM_SERVICE_ACCOUNT_KEY_ID` and `UPM_SERVICE_ACCOUNT_KEY_SECRET` of a Unity service account with the "Package Manager Package Signer" role.
+
+The job runs on release branches, where the signed packages are stored as job artifacts, and again on the release tag, where `com.revenuecat.purchases-unity.tgz`, `com.revenuecat.purchases-ui-unity.tgz` and `com.revenuecat.purchases-admob-unity.tgz` are attached to the GitHub release. OpenUPM publishes those assets as they are, so they must not be renamed or repacked.
+
+The UPM CLI version and its checksum are pinned in `scripts/install-upm-cli.sh`. Renovate opens a PR when Unity releases a new version, but it only updates the version, so the `check-upm-cli-install` job fails on that PR until `UPM_CLI_SHA256` is set to the checksum Unity publishes at `https://cdn.packages.unity.com/upm-cli/releases/<version>/upm-linux-x64.zip.sha256`.
+
 Hotfix Releases
 =========
 To release a fix merged into `main` without releasing the rest of `main`, for example 3.9.1 when the latest is 4.0.0, or 4.0.1 while `main` is not ready to release:
