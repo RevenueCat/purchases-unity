@@ -1,0 +1,23 @@
+# Security scan for a public repo. Lives at .github/workflows/security.yml.
+# Public repos only (they cannot call a workflow in the private blubsecurity
+# repo). ci/rollout-public.sh adds it; main (the repo's
+# default branch) and https://www.revenuecat.com/ are filled in.
+#
+# The reusable workflow is pinned to a tag, never main, so a change on main
+# in blubblub/security-scan cannot change what runs in this repo's CI.
+name: security
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC, so an untouched repo still gets scanned
+  workflow_dispatch:
+
+jobs:
+  scan:
+    uses: blubblub/security-scan/.github/workflows/scan.yml@ci-v1
+    with:
+      url: "https://www.revenuecat.com/"
+    secrets:
+      SLACK_WEBHOOK: ${{ secrets.BLUBSECURITY_SLACK_WEBHOOK }}
