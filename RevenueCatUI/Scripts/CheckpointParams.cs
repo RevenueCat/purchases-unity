@@ -22,11 +22,23 @@ namespace RevenueCatUI
         /// <summary>How the SDK presents the selected flow.</summary>
         public FlowPresentationMode PresentationMode { get; }
 
+        /// <summary>
+        /// Presents the selected offering with app-owned UI. Null uses the presenter set with
+        /// <see cref="Checkpoints.SetPaywallPresenter"/> when the checkpoint is called. If neither is set, the SDK presents the paywall.
+        /// </summary>
+        public CheckpointPaywallPresenter PaywallPresenter { get; }
+
+        // Preserve the constructor signature used by precompiled Unity plugins.
+        public CheckpointParams(Dictionary<string, CustomVariableValue> customVariables,
+            FlowPresentationMode presentationMode) : this(customVariables, presentationMode, null) { }
+
         public CheckpointParams(Dictionary<string, CustomVariableValue> customVariables = null,
-            FlowPresentationMode presentationMode = FlowPresentationMode.Default)
+            FlowPresentationMode presentationMode = FlowPresentationMode.Default,
+            CheckpointPaywallPresenter paywallPresenter = null)
         {
             CustomVariables = customVariables;
             PresentationMode = presentationMode;
+            PaywallPresenter = paywallPresenter;
         }
 
         internal string CustomVariablesToJsonString() =>

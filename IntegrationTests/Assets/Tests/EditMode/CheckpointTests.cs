@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using RevenueCat.SimpleJSON;
 using RevenueCatUI;
@@ -25,12 +27,34 @@ namespace RevenueCat.Tests
         private SynchronizationContext _previousContext;
         private QueuedContext _context;
 
+        private readonly List<string> _starts = new List<string>();
+        private Action<string, CheckpointParams, string, bool> _previousStartNative;
+        private string _lastCallId;
+
+        private const string PaywallParams = "{\"checkpointIdentifier\":\"upgrade\"," +
+            "\"customVariables\":{\"name\":\"Taylor\",\"level\":12,\"premium\":true}," +
+            "\"presentationMode\":\"MODAL_SHEET\"," +
+            "\"offering\":{\"identifier\":\"pro\",\"serverDescription\":\"Pro\",\"metadata\":{},\"availablePackages\":[]}}";
+
+        private Action Start(CheckpointPaywallPresenter presenter = null)
+        {
+            return CheckpointBridge.Start("upgrade", _ => { },
+                new CheckpointParams(paywallPresenter: presenter));
+        }
+
         [SetUp]
         public void SetUp()
         {
             _native.Clear();
+            _starts.Clear();
             _previousSendToNative = CheckpointBridge.SendToNative;
             CheckpointBridge.SendToNative = (method, first, second) => _native.Add($"{method}({first}, {second ?? "null"})");
+            _previousStartNative = CheckpointBridge.StartNative;
+            CheckpointBridge.StartNative = (identifier, parameters, callId, custom) =>
+            {
+                _lastCallId = callId;
+                _starts.Add($"{identifier}, custom presenter: {custom}");
+            };
             _previousContext = SynchronizationContext.Current;
             _context = new QueuedContext();
             SynchronizationContext.SetSynchronizationContext(_context);
@@ -39,6 +63,8 @@ namespace RevenueCat.Tests
         [TearDown]
         public void TearDown()
         {
+            Checkpoints.SetPaywallPresenter(null);
+            CheckpointBridge.StartNative = _previousStartNative;
             CheckpointBridge.SendToNative = _previousSendToNative;
             SynchronizationContext.SetSynchronizationContext(_previousContext);
         }
@@ -233,6 +259,271 @@ namespace RevenueCat.Tests
             CheckpointBridge.OnErrorDialogRequested("unknown", "request-1", "{\"kind\":\"flowActionFailed\",\"code\":1,\"message\":\"m\"}");
             _context.Drain();
             Assert.That(_native, Is.EqualTo(new[] { "resolveErrorDialog(request-1, {\"type\":\"useDefault\"})" }));
+        }
+
+        [Test]
+        public void RoutesTypedPaywallParamsAndReturnsOutcome()
+        {
+            PaywallPresentationParams received = null;
+            var detach = Start(parameters =>
+            {
+                received = parameters;
+                return Task.FromResult(PaywallPresentationResult.Continued);
+            });
+            Assert.That(_starts, Is.EqualTo(new[] { "upgrade, custom presenter: True" }));
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            Assert.That(received, Is.Null, "The presenter runs on the Unity main thread, not the native one.");
+            _context.Drain();
+            Assert.That(received.CheckpointIdentifier, Is.EqualTo("upgrade"));
+            Assert.That(received.Offering.Identifier, Is.EqualTo("pro"));
+            Assert.That(received.PresentationMode, Is.EqualTo(FlowPresentationMode.ModalSheet));
+            Assert.That(received.CustomVariables, Is.EquivalentTo(new Dictionary<string, CustomVariableValue>
+            {
+                { "name", CustomVariableValue.String("Taylor") },
+                { "level", CustomVariableValue.Number(12) },
+                { "premium", CustomVariableValue.Boolean(true) }
+            }));
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(request, CONTINUED)" }));
+            detach();
+        }
+
+        [Test]
+        public void CapturesGlobalPresenterAndSupportsPerCallOverride()
+        {
+            var called = new List<string>();
+            Checkpoints.SetPaywallPresenter(_ => { called.Add("first"); return Task.FromResult(PaywallPresentationResult.Closed); });
+            var detachFirst = Start();
+            var first = _lastCallId;
+            Checkpoints.SetPaywallPresenter(_ => { called.Add("second"); return Task.FromResult(PaywallPresentationResult.Closed); });
+            var detachSecond = Start(_ => { called.Add("override"); return Task.FromResult(PaywallPresentationResult.Closed); });
+            var second = _lastCallId;
+            Checkpoints.SetPaywallPresenter(null);
+            var detachNative = Start();
+            var native = _lastCallId;
+            Assert.That(_starts, Is.EqualTo(new[]
+            {
+                "upgrade, custom presenter: True", "upgrade, custom presenter: True", "upgrade, custom presenter: False"
+            }));
+            CheckpointBridge.OnPaywallPresentationRequested(first, "one", PaywallParams);
+            CheckpointBridge.OnPaywallPresentationRequested(second, "two", PaywallParams);
+            CheckpointBridge.OnPaywallPresentationRequested(native, "three", PaywallParams);
+            _context.Drain();
+            Assert.That(called, Is.EqualTo(new[] { "first", "override" }));
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "completePaywallPresentation(three, NAVIGATED_BACK)",
+                "completePaywallPresentation(one, CLOSED)",
+                "completePaywallPresentation(two, CLOSED)"
+            }));
+            detachFirst();
+            detachSecond();
+            detachNative();
+        }
+
+        [Test]
+        public void PresenterThatThrowsNavigatesBack()
+        {
+            var detach = Start(_ => throw new InvalidOperationException("boom"));
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("presenter failed.*boom"));
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(request, NAVIGATED_BACK)" }));
+            detach();
+            Assert.That(_native.Count, Is.EqualTo(1), "Backing out ends the call, so there is nothing to detach.");
+        }
+
+        [Test]
+        public void PendingPresenterCanFaultAfterPresentation()
+        {
+            var outcome = new TaskCompletionSource<PaywallPresentationResult>();
+            var detach = Start(_ => outcome.Task);
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            _context.Drain();
+            Assert.That(_native, Is.Empty);
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("presenter failed.*boom"));
+            outcome.SetException(new InvalidOperationException("boom"));
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(request, NAVIGATED_BACK)" }));
+            detach();
+        }
+
+        [Test]
+        public void MalformedPaywallParamsNavigateBackWithoutInvokingPresenter()
+        {
+            var called = false;
+            var detach = Start(_ => { called = true; return Task.FromResult(PaywallPresentationResult.Closed); });
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", "{\"bad\":true}");
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Malformed checkpoint paywall parameters"));
+            _context.Drain();
+            Assert.That(called, Is.False);
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(request, NAVIGATED_BACK)" }));
+            detach();
+        }
+
+        [Test]
+        public void DetachCancelsQueuedAndLatePresentations()
+        {
+            var called = false;
+            var detach = Start(_ => { called = true; return Task.FromResult(PaywallPresentationResult.Closed); });
+            var callId = _lastCallId;
+            CheckpointBridge.OnPaywallPresentationRequested(callId, "queued", PaywallParams);
+            detach();
+            detach();
+            CheckpointBridge.OnPaywallPresentationRequested(callId, "late", PaywallParams);
+            _context.Drain();
+            Assert.That(called, Is.False);
+            // Native already backed out the queued request when it detached without an active request.
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                $"detachCheckpoint({callId}, null)",
+                "completePaywallPresentation(late, NAVIGATED_BACK)"
+            }));
+        }
+
+        [Test]
+        public void PresentedPaywallCanCompleteAfterDetach()
+        {
+            var outcome = new TaskCompletionSource<PaywallPresentationResult>();
+            var detach = Start(_ => outcome.Task);
+            var callId = _lastCallId;
+            CheckpointBridge.OnPaywallPresentationRequested(callId, "request", PaywallParams);
+            _context.Drain();
+            detach();
+            Assert.That(_native, Is.EqualTo(new[] { $"detachCheckpoint({callId}, request)" }));
+            outcome.SetResult(PaywallPresentationResult.Continued);
+            _context.Drain();
+            Assert.That(_native.Last(), Is.EqualTo("completePaywallPresentation(request, CONTINUED)"));
+        }
+
+        [Test]
+        public void CompletionReachesNativeBeforeADetachThatFollowsIt()
+        {
+            var outcome = new TaskCompletionSource<PaywallPresentationResult>();
+            var detach = Start(_ => outcome.Task);
+            var callId = _lastCallId;
+            CheckpointBridge.OnPaywallPresentationRequested(callId, "request", PaywallParams);
+            _context.Drain();
+            outcome.SetResult(PaywallPresentationResult.Continued);
+            detach();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "completePaywallPresentation(request, CONTINUED)",
+                $"detachCheckpoint({callId}, null)"
+            }));
+        }
+
+        [Test]
+        public void CompletionFromAnotherThreadReachesNativeOnTheMainThread()
+        {
+            var outcome = new TaskCompletionSource<PaywallPresentationResult>();
+            var detach = Start(_ => outcome.Task);
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            _context.Drain();
+            var worker = new Thread(() => outcome.SetResult(PaywallPresentationResult.Closed));
+            worker.Start();
+            worker.Join();
+            Assert.That(_native, Is.Empty);
+            detach();
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                $"detachCheckpoint({_lastCallId}, request)",
+                "completePaywallPresentation(request, CLOSED)"
+            }));
+        }
+
+        [Test]
+        public void PendingPresenterKeepsItsRequestUntilCompletion()
+        {
+            var outcome = new TaskCompletionSource<PaywallPresentationResult>();
+            var presentations = 0;
+            var detach = Start(_ => { presentations++; return outcome.Task; });
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "first", PaywallParams);
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "first", PaywallParams);
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "second", PaywallParams);
+            _context.Drain();
+            Assert.That(presentations, Is.EqualTo(1));
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(second, NAVIGATED_BACK)" }));
+
+            detach();
+            outcome.SetResult(PaywallPresentationResult.Continued);
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "completePaywallPresentation(second, NAVIGATED_BACK)",
+                $"detachCheckpoint({_lastCallId}, first)",
+                "completePaywallPresentation(first, CONTINUED)"
+            }));
+        }
+
+        [Test]
+        public void RetainsOriginalCheckpointParamsConstructor()
+        {
+            var constructor = typeof(CheckpointParams).GetConstructor(new[]
+            {
+                typeof(Dictionary<string, CustomVariableValue>), typeof(FlowPresentationMode)
+            });
+            Assert.That(constructor, Is.Not.Null);
+            var variables = new Dictionary<string, CustomVariableValue>();
+            var options = (CheckpointParams)constructor.Invoke(new object[] { variables, FlowPresentationMode.ModalSheet });
+            Assert.That(options.CustomVariables, Is.SameAs(variables));
+            Assert.That(options.PresentationMode, Is.EqualTo(FlowPresentationMode.ModalSheet));
+            Assert.That(options.PaywallPresenter, Is.Null);
+        }
+
+        [Test]
+        public void RequestQueuedWhenTheCallBacksOutIsStillAnswered()
+        {
+            var presented = 0;
+            var detach = Start(_ =>
+            {
+                presented++;
+                return Task.FromResult(PaywallPresentationResult.NavigatedBack);
+            });
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "first", PaywallParams);
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "second", PaywallParams);
+            _context.Drain();
+            Assert.That(presented, Is.EqualTo(1));
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "completePaywallPresentation(first, NAVIGATED_BACK)",
+                "completePaywallPresentation(second, NAVIGATED_BACK)"
+            }));
+            detach();
+        }
+
+        [Test]
+        public void NativeStartFailureDetachesAndRethrows()
+        {
+            CheckpointBridge.StartNative = (identifier, parameters, callId, custom) =>
+            {
+                _lastCallId = callId;
+                throw new InvalidOperationException("start failed");
+            };
+            Assert.Throws<InvalidOperationException>(() => Start(_ => throw new AssertionException("Unexpected presentation")));
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                $"detachCheckpoint({_lastCallId}, null)",
+                "completePaywallPresentation(request, NAVIGATED_BACK)"
+            }));
+        }
+
+        [Test]
+        public void PassingAfterCompletionCallsTheCallbackOnce()
+        {
+            var passes = 0;
+            var detach = CheckpointBridge.Start("upgrade", _ => passes++,
+                new CheckpointParams(paywallPresenter: _ => Task.FromResult(PaywallPresentationResult.Continued)));
+            CheckpointBridge.OnPaywallPresentationRequested(_lastCallId, "request", PaywallParams);
+            _context.Drain();
+            CheckpointBridge.OnPassed(_lastCallId, Result().ToString());
+            CheckpointBridge.OnPassed(_lastCallId, Result().ToString());
+            _context.Drain();
+            detach();
+            Assert.That(passes, Is.EqualTo(1));
+            Assert.That(_native, Is.EqualTo(new[] { "completePaywallPresentation(request, CONTINUED)" }));
         }
 
         [Test]
