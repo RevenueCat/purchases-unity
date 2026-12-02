@@ -13,6 +13,14 @@
 # Paywalls
 /RevenueCatUI/ @RevenueCat/paywalls
 
+# Maestro checkpoint and paywall flows and the UI used to exercise them
+/e2e-tests/maestro/**/*paywall*.yaml @RevenueCat/paywalls
+/e2e-tests/maestro/utils/confirm_purchase.yaml @RevenueCat/paywalls
+/e2e-tests/maestro/**/*checkpoint*.yaml @RevenueCat/paywalls @RevenueCat/workflows
+/e2e-tests/MaestroTestApp/Assets/Scripts/MaestroTestApp.cs* @RevenueCat/paywalls
+/e2e-tests/MaestroTestApp/Assets/Editor/SceneSetup.cs* @RevenueCat/paywalls
+/e2e-tests/MaestroTestApp/Assets/Plugins/**/*Checkpoint* @RevenueCat/paywalls @RevenueCat/workflows
+
 # Ads
 /RevenueCat/Scripts/Ad* @RevenueCat/ads
 /RevenueCat/Scripts/Reward* @RevenueCat/ads
