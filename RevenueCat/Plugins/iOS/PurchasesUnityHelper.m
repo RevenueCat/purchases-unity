@@ -899,7 +899,7 @@ signedDiscountTimestamp:(NSString *)signedDiscountTimestamp {
 }
 
 - (NSString *)platformFlavorVersion {
-    return @"11.1.0";
+    return @"11.2.0";
 }
 
 @end
