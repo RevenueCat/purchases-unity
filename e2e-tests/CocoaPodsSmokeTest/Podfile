@@ -1,8 +1,8 @@
 source 'https://cdn.cocoapods.org/'
 platform :ios, '13.0'
 
-phc_version = '21.2.0'
-native_ios_version = '5.105.0'
+phc_version = '21.3.0'
+native_ios_version = '5.106.0'
 
 target 'UnityFramework' do
   pod 'RevenueCat', :git => 'https://github.com/RevenueCat/purchases-ios.git', :tag => native_ios_version
