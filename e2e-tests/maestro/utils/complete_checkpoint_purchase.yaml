@@ -1,0 +1,28 @@
+appId: com.revenuecat.automatedsdktests
+name: Purchase and complete the checkpoint
+
+---
+- assertVisible: "Presentation count: 1"
+- assertVisible: "Callback count: 0"
+- tapOn:
+    text: "Buy monthly package"
+- runFlow:
+    file: confirm_purchase.yaml
+- extendedWaitUntil:
+    visible: "Purchase: complete"
+    timeout: 30000
+# Purchasing alone must not pass the checkpoint while the app-owned UI remains open.
+- assertVisible: "Callback count: 0"
+- assertVisible: "Completion count: 0"
+- tapOn:
+    text: "Continue checkpoint"
+- extendedWaitUntil:
+    visible: "Callback count: 1"
+    timeout: 30000
+- assertVisible: "Completion count: 1"
+- assertVisible: "Last completion: CONTINUED"
+- assertVisible: "Customer active entitlements: pro"
+- assertVisible: "Callbacks before completion: 0"
+- assertVisible: "Stale callbacks: 0"
+- assertNotVisible: "Custom checkpoint paywall"
+- assertVisible: "Callback count: 1"

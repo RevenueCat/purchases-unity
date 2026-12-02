@@ -1,0 +1,16 @@
+# The checkpoint starts in BeforeSplashScreen. Its presenter waits for the first scene to show the buy button.
+appId: com.revenuecat.automatedsdktests
+name: Before-splash checkpoint purchase
+
+---
+- clearState
+- pressKey: home
+- launchApp:
+    arguments:
+        e2e_test_flow: checkpoint_startup_purchase
+        rc_test_api_key: "${typeof MAESTRO_RC_TEST_API_KEY === 'undefined' ? '' : MAESTRO_RC_TEST_API_KEY}"
+- extendedWaitUntil:
+    visible: "Buy monthly package"
+    timeout: 30000
+- runFlow:
+    file: ../utils/complete_checkpoint_purchase.yaml
