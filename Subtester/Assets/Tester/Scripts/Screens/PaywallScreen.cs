@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RevenueCatUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace RevenueCat.Tester.Screens
 {
@@ -11,14 +12,17 @@ namespace RevenueCat.Tester.Screens
     {
         private UnityEngine.UIElements.TextField _offeringIdField;
         private readonly HashSet<System.Action> _checkpointCallbacks = new HashSet<System.Action>();
+        private CheckpointPaywallScreen _checkpointPaywall;
 
         public PaywallScreen(Purchases purchases, LogConsole console, string defaultOfferingId = null, RevenueCatUI.PaywallsBehaviour.CustomVariableEntry[] defaultCustomVariables = null)
             : base(purchases, console)
         {
-            Root.RegisterCallback<UnityEngine.UIElements.DetachFromPanelEvent>(_ =>
+            Root.RegisterCallback<DetachFromPanelEvent>(evt =>
             {
+                if (evt.target != Root) return;
                 foreach (var detach in _checkpointCallbacks) detach();
                 _checkpointCallbacks.Clear();
+                _checkpointPaywall?.Dismiss(PaywallPresentationResult.NavigatedBack);
             });
             if (!string.IsNullOrEmpty(defaultOfferingId) && _offeringIdField != null)
                 _offeringIdField.value = defaultOfferingId;
@@ -130,21 +134,62 @@ namespace RevenueCat.Tester.Screens
             return null;
         }
 
-        protected override void Build()
+        private async Task<PaywallPresentationResult> PresentCheckpointPaywall(PaywallPresentationParams parameters,
+            Label presentationStatus, System.Action detachOwner)
+        {
+            var paywall = new CheckpointPaywallScreen(Purchases, Console);
+            _checkpointPaywall = paywall;
+            Content.style.display = DisplayStyle.None;
+            Root.Add(paywall.Root);
+            try
+            {
+                presentationStatus.text = "Presenter: awaiting dismissal";
+                var result = await paywall.Present(parameters, detachOwner);
+                presentationStatus.text = $"Presenter completed: {result}";
+                Log(presentationStatus.text);
+                return result;
+            }
+            finally
+            {
+                paywall.Root.RemoveFromHierarchy();
+                Content.style.display = DisplayStyle.Flex;
+                _checkpointPaywall = null;
+            }
+        }
+
+        private Task<CheckpointErrorDialogOutcome> ShowCheckpointError(CheckpointError error)
+        {
+            LogError($"Error dialog factory: {error.Kind} ({error.Code}): {error.Message}");
+            return Task.FromResult(CheckpointErrorDialogOutcome.Show(new CheckpointErrorDialog(
+                $"Subtester checkpoint error ({error.Kind}): {error.Message}", "Got it")));
+        }
+
+        private void BuildCheckpointSection()
         {
             AddSectionHeader("Checkpoints (Experimental, Invite Only)");
             AddInfoLabel("Sends the Custom Variables below. Values like true/false or 42 are sent as Boolean/Number, anything else as String.");
             var checkpointId = AddTextField("Checkpoint ID", "Dashboard checkpoint identifier");
-            var checkpointStatus = new UnityEngine.UIElements.Label("Callback: not invoked");
-            Content.Add(checkpointStatus);
+            var presenter = new Toggle("Use app-owned paywall");
+            var customDialog = new Toggle("Use custom error dialog");
+            presenter.AddToClassList("input-field");
+            customDialog.AddToClassList("input-field");
+            Content.Add(presenter);
+            Content.Add(customDialog);
+            var checkpointStatus = AddInfoLabel("Callback: not invoked");
+            var presentationStatus = AddInfoLabel();
             foreach (var mode in new[] { FlowPresentationMode.Default, FlowPresentationMode.ModalSheet, FlowPresentationMode.ModalFullScreen })
             {
                 AddButton($"Hit Checkpoint ({mode})", () =>
                 {
-                    checkpointStatus.text = "Callback: not invoked (backing out does not invoke it)";
+                    checkpointStatus.text = "Callback: not invoked";
+                    presentationStatus.text = presenter.value ? "App-owned presenter: not invoked" : "Presenter: native";
                     try
                     {
                         System.Action detach = null;
+                        void DetachOwner()
+                        {
+                            if (_checkpointCallbacks.Remove(detach)) detach();
+                        }
                         detach = Checkpoints.Checkpoint(checkpointId.value, result =>
                         {
                             _checkpointCallbacks.Remove(detach);
@@ -154,7 +199,9 @@ namespace RevenueCat.Tester.Screens
                                 $"Callback: passed, entitlements: {string.Join(", ", entitlements)}, products: {string.Join(", ", products)}";
                             LogSuccess(checkpointStatus.text);
                             Log($"Customer active entitlements: {string.Join(", ", result.Customer.Entitlements.Active.Keys)}");
-                        }, new CheckpointParams(GetTypedCustomVariables(), mode));
+                        }, new CheckpointParams(GetTypedCustomVariables(), mode,
+                            paywallPresenter: presenter.value ? parameters => PresentCheckpointPaywall(parameters, presentationStatus, DetachOwner) : null,
+                            errorDialogFactory: customDialog.value ? ShowCheckpointError : null));
                         _checkpointCallbacks.Add(detach);
                     }
                     catch (System.Exception e)
@@ -164,6 +211,11 @@ namespace RevenueCat.Tester.Screens
                     }
                 });
             }
+        }
+
+        protected override void Build()
+        {
+            BuildCheckpointSection();
 
             AddSectionHeader("Custom Variables");
             AddInfoLabel("Variables use {{ custom.key }} syntax in V2 paywalls");
