@@ -26,6 +26,10 @@ namespace RevenueCat.Tester
         [Tooltip("Default custom variables to pre-populate in the Paywalls screen.")]
         [SerializeField] private PaywallsBehaviour.CustomVariableEntry[] defaultCustomVariables;
 
+        [Header("Ad Rewards Defaults")]
+        [Tooltip("Rewarded ad-unit ID for configured-reward lookup and ad loading. Leave empty for Google's test unit.")]
+        [SerializeField] private string defaultRewardedAdUnitId;
+
         private UIDocument _uiDocument;
         private Purchases _purchases;
         private LogConsole _logConsole;
@@ -212,7 +216,7 @@ namespace RevenueCat.Tester
             _screens.Add(("Customer", new CustomerInfoScreen(_purchases, _logConsole)));
             _screens.Add(("Paywalls", new PaywallScreen(_purchases, _logConsole, defaultOfferingIdentifier, defaultCustomVariables)));
             _screens.Add(("Attributes", new AttributesScreen(_purchases, _logConsole)));
-            _screens.Add(("Ad Rewards", new RewardVerificationScreen(_purchases, _logConsole)));
+            _screens.Add(("Ad Rewards", new RewardVerificationScreen(_purchases, _logConsole, defaultRewardedAdUnitId)));
             _screens.Add(("AdMob", new AdMobAdapterScreen(_purchases, _logConsole)));
             _screens.Add(("Tools", new ToolsScreen(_purchases, _logConsole)));
         }
@@ -247,8 +251,6 @@ namespace RevenueCat.Tester
             _contentArea.Add(_screens[index].screen.Root);
 
             _activeTabIndex = index;
-
-            UpdateStatusBar();
         }
 
         private void UpdateStatusBar()

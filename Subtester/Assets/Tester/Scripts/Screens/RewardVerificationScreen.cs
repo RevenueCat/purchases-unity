@@ -11,32 +11,39 @@ namespace RevenueCat.Tester.Screens
     //   3. Show the ad; once the user earns it, PollRewardVerification for the granted reward.
     public class RewardVerificationScreen : ScreenBase
     {
-        // Google's official test rewarded-interstitial ad units. Always fill with a test ad and
+        // Google's official test rewarded ad units. Always fill with a test ad and
         // are safe to commit. Swap for your own AdMob unit (with its SSV URL pointed at
         // RevenueCat) to grant a real reward.
 #if UNITY_ANDROID
-        private const string AdUnitId = "ca-app-pub-3940256099942544/5354046379";
+        private const string AdUnitId = "ca-app-pub-3940256099942544/5224354917";
 #elif UNITY_IPHONE
-        private const string AdUnitId = "ca-app-pub-3940256099942544/6978759866";
+        private const string AdUnitId = "ca-app-pub-3940256099942544/1712485313";
 #else
         private const string AdUnitId = "unused";
 #endif
 
         private const string Placement = "reward_verification";
 
-        private RewardedInterstitialAd _rewardedAd;
+        private RewardedAd _rewardedAd;
         private Purchases.RewardVerificationToken _token;
+        private TextField _adUnitField;
+        private string _loadedAdUnitId;
 
         private Label _statusLabel;
         private Label _impressionIdLabel;
         private Label _resultLabel;
         private Button _showButton;
 
-        public RewardVerificationScreen(Purchases purchases, LogConsole console)
-            : base(purchases, console) { }
+        public RewardVerificationScreen(Purchases purchases, LogConsole console, string defaultAdUnitId = null)
+            : base(purchases, console)
+        {
+            if (!string.IsNullOrEmpty(defaultAdUnitId)) _adUnitField.value = defaultAdUnitId;
+        }
 
         protected override void Build()
         {
+            BuildConfiguredRewards();
+
             AddSectionHeader("Rewarded Ad Verification");
 
             _statusLabel = AddInfoLabel("Initializing Mobile Ads...");
@@ -50,8 +57,82 @@ namespace RevenueCat.Tester.Screens
             MobileAds.Initialize(_ => SetStatus("Mobile Ads ready. Load an ad."));
         }
 
+        private void BuildConfiguredRewards()
+        {
+            AddSectionHeader("Configured Rewards");
+            AddInfoLabel("Enter a rewarded ad-unit ID configured in RevenueCat. " +
+                         "This ID is also used when loading an ad below.");
+            _adUnitField = AddTextField("Ad Unit ID", "Enter the exact ad-unit ID", AdUnitId);
+            var rewardsLabel = AddInfoLabel();
+            Button fetchButton = null;
+            fetchButton = AddButton("Get Configured Rewards", () =>
+            {
+                var adUnitId = _adUnitField.value;
+                if (string.IsNullOrEmpty(adUnitId))
+                {
+                    rewardsLabel.text = "Enter an ad-unit ID first.";
+                    return;
+                }
+
+                fetchButton.SetEnabled(false);
+                rewardsLabel.text = $"Loading rewards for {adUnitId}...";
+                Log(rewardsLabel.text);
+                Purchases.GetAdRewards(adUnitId, (rewards, error) =>
+                {
+                    fetchButton.SetEnabled(true);
+                    if (error != null)
+                    {
+                        rewardsLabel.text = $"Failed to get rewards for {adUnitId}: {error}";
+                        LogError(error);
+                        return;
+                    }
+
+                    string description;
+                    if (rewards == null)
+                    {
+                        description = "Configuration unavailable or malformed.";
+                    }
+                    else if (rewards.Reward == null)
+                    {
+                        description = "No reward configured.";
+                    }
+                    else
+                    {
+                        description = $"Primary: {DescribeReward(rewards.Reward)}";
+                        for (var i = 0; i < rewards.MoreRewards.Count; i++)
+                        {
+                            description += $"\nAdditional {i + 1}: {DescribeReward(rewards.MoreRewards[i])}";
+                        }
+                    }
+
+                    rewardsLabel.text = $"Ad unit: {adUnitId}\n{description}";
+                    Log(rewardsLabel.text);
+                });
+            });
+        }
+
+        private static string DescribeReward(Purchases.AdRewardConfiguration reward)
+        {
+            switch (reward)
+            {
+                case Purchases.AdRewardConfiguration.VirtualCurrency virtualCurrency:
+                    return $"{virtualCurrency.Amount} {virtualCurrency.Code}";
+                case Purchases.AdRewardConfiguration.Entitlement entitlement:
+                    return $"entitlement \"{entitlement.Identifier}\" for {entitlement.Duration}";
+                default:
+                    return "unsupported reward";
+            }
+        }
+
         private void LoadAd()
         {
+            var adUnitId = _adUnitField.value;
+            if (string.IsNullOrEmpty(adUnitId))
+            {
+                SetStatus("Enter an ad-unit ID first.");
+                return;
+            }
+
             _rewardedAd?.Destroy();
             _rewardedAd = null;
             _showButton.SetEnabled(false);
@@ -59,7 +140,7 @@ namespace RevenueCat.Tester.Screens
             _impressionIdLabel.text = "";
             SetStatus("Loading ad...");
 
-            RewardedInterstitialAd.Load(AdUnitId, new AdRequest(), (ad, error) =>
+            RewardedAd.Load(adUnitId, new AdRequest(), (ad, error) =>
             {
                 if (error != null || ad == null)
                 {
@@ -83,6 +164,7 @@ namespace RevenueCat.Tester.Screens
 
                     _token = token;
                     _rewardedAd = ad;
+                    _loadedAdUnitId = adUnitId;
 
                     // 2. Wire RevenueCat verification into AdMob's server-side verification.
                     ad.SetServerSideVerificationOptions(new ServerSideVerificationOptions
@@ -96,7 +178,7 @@ namespace RevenueCat.Tester.Screens
                     _showButton.SetEnabled(true);
                     SetStatus("Ad ready.");
                     Purchases.AdTracker.TrackRewardedAdPromptShown(
-                        new AdRewardPromptShownData(AdTracker.MediatorName.AdMob, AdUnitId, Placement));
+                        new AdRewardPromptShownData(AdTracker.MediatorName.AdMob, adUnitId, Placement));
                 });
             });
         }
@@ -110,7 +192,7 @@ namespace RevenueCat.Tester.Screens
             _rewardedAd = null;
             _showButton.SetEnabled(false);
             Purchases.AdTracker.TrackRewardedAdPromptAccepted(
-                new AdRewardPromptAcceptedData(AdTracker.MediatorName.AdMob, AdUnitId, Placement));
+                new AdRewardPromptAcceptedData(AdTracker.MediatorName.AdMob, _loadedAdUnitId, Placement));
 
             ad.Show(_ =>
             {
