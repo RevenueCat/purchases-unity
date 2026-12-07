@@ -11,8 +11,8 @@
 
 set -euo pipefail
 
-UPM_CLI_VERSION="v10.0.0"
-UPM_CLI_SHA256="85852820608b9bb81bf112f8a9f242e06bbed0fceabb0eab24e4cabbdbec08a2"
+UPM_CLI_VERSION="v10.0.1"
+UPM_CLI_SHA256="e755bba086b0ad3ea009f1c4826dbadf1ad20973fdd0488acfce97e1f835a597"
 
 if [ $# -ne 1 ]; then
     echo "Usage: $0 <install_dir>" >&2
