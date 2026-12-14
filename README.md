@@ -16,6 +16,19 @@ RevenueCat's Unity SDK wraps StoreKit and Google Play Billing to handle purchase
 
 Paywalls and Customer Center need iOS 15 or later and Android 7.0 (API level 24) or later. The SDK doesn't run in the Unity Editor, so build and run your app on a device or simulator to test it.
 
+## Experimental Checkpoints
+
+Checkpoints are in public beta. `RevenueCatUI.Checkpoints` and its result, options, presenter, and error-dialog types are experimental. The API may change or be removed in any release.
+
+```csharp
+Action detach = Checkpoints.Checkpoint("upgrade", result =>
+{
+    // Continue the app. result.Customer contains the latest customer info.
+});
+```
+
+Call `detach()` when the owning screen is destroyed. Checkpoints require a native iOS 15+ or Android build.
+
 ## Installation
 
 Install the core package from OpenUPM with the [OpenUPM CLI](https://openupm.com/docs/getting-started.html):

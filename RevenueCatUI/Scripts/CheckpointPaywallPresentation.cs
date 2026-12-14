@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Checkpoints are experimental on purpose.
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -8,19 +7,19 @@ using RevenueCatUI.Internal;
 namespace RevenueCatUI
 {
     /// <summary>
-    /// Experimental, invite-only. Presents a checkpoint-selected offering with app-owned UI.
+    /// Presents a checkpoint-selected offering with app-owned UI.
     /// Return a task that completes with the presentation result after the UI is dismissed.
     /// A presenter exception or a canceled task backs out without passing the checkpoint.
     /// </summary>
     /// <remarks>
+    /// Experimental: this API is unstable and may change in a future release.
     /// Called on the Unity main thread. Purchase through the offering's packages as usual: the native SDK
     /// synchronizes purchases after completion and only then passes the checkpoint.
     /// </remarks>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
     public delegate Task<PaywallPresentationResult> CheckpointPaywallPresenter(PaywallPresentationParams parameters);
 
-    /// <summary>Experimental, invite-only. How an app-owned checkpoint paywall ended.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>How an app-owned checkpoint paywall ended.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public enum PaywallPresentationResult
     {
         /// <summary>Continue after the native SDK synchronizes purchases.</summary>
@@ -33,8 +32,8 @@ namespace RevenueCatUI
         NavigatedBack
     }
 
-    /// <summary>Experimental, invite-only. What an app-owned checkpoint paywall should present.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>What an app-owned checkpoint paywall should present.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class PaywallPresentationParams
     {
         /// <summary>The identifier passed to <see cref="Checkpoints.Checkpoint"/>.</summary>

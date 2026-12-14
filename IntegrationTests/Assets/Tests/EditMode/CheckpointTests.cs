@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Checkpoints are experimental on purpose.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,6 +14,32 @@ namespace RevenueCat.Tests
 {
     public class CheckpointTests
     {
+        [TestCase(typeof(Checkpoints))]
+        [TestCase(typeof(CheckpointParams))]
+        [TestCase(typeof(FlowPresentationMode))]
+        [TestCase(typeof(CheckpointResult))]
+        [TestCase(typeof(FlowResult))]
+        [TestCase(typeof(ObtainedEntitlement))]
+        [TestCase(typeof(ObtainedProduct))]
+        [TestCase(typeof(CheckpointPaywallPresenter))]
+        [TestCase(typeof(PaywallPresentationParams))]
+        [TestCase(typeof(PaywallPresentationResult))]
+        [TestCase(typeof(CheckpointErrorDialogFactory))]
+        [TestCase(typeof(CheckpointErrorKind))]
+        [TestCase(typeof(CheckpointError))]
+        [TestCase(typeof(CheckpointErrorDialog))]
+        [TestCase(typeof(CheckpointErrorDialogOutcome))]
+        public void ExperimentalAPIsAreNotDeprecated(Type type)
+        {
+            Assert.That(Attribute.IsDefined(type, typeof(ObsoleteAttribute)), Is.False);
+            foreach (var member in type.GetMembers(System.Reflection.BindingFlags.Public |
+                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static |
+                         System.Reflection.BindingFlags.DeclaredOnly))
+            {
+                Assert.That(Attribute.IsDefined(member, typeof(ObsoleteAttribute)), Is.False, member.Name);
+            }
+        }
+
         private sealed class QueuedContext : SynchronizationContext
         {
             private readonly Queue<Action> _queue = new Queue<Action>();

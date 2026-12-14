@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Checkpoints are experimental on purpose.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -166,7 +165,7 @@ namespace RevenueCat.Tester.Screens
 
         private void BuildCheckpointSection()
         {
-            AddSectionHeader("Checkpoints (Experimental, Invite Only)");
+            AddSectionHeader("Checkpoints (Experimental)");
             AddInfoLabel("Sends the Custom Variables below. Values like true/false or 42 are sent as Boolean/Number, anything else as String.");
             var checkpointId = AddTextField("Checkpoint ID", "Dashboard checkpoint identifier");
             var presenter = new Toggle("Use app-owned paywall");

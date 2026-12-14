@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Checkpoints are experimental on purpose.
 using System;
 using System.Threading.Tasks;
 using RevenueCat.SimpleJSON;
@@ -7,15 +6,15 @@ using RevenueCatUI.Internal;
 namespace RevenueCatUI
 {
     /// <summary>
-    /// Experimental, invite-only. Chooses how the SDK handles a checkpoint error, including purchase
+    /// Chooses how the SDK handles a checkpoint error, including purchase
     /// synchronization errors after a custom paywall presenter completes. Called on the Unity main thread.
     /// The SDK waits for the returned task. Throwing, a faulted task, or a null outcome uses the SDK's default dialog.
     /// </summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public delegate Task<CheckpointErrorDialogOutcome> CheckpointErrorDialogFactory(CheckpointError error);
 
-    /// <summary>Experimental, invite-only. The kind of checkpoint failure. New values may be added.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>The kind of checkpoint failure. New values may be added.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public enum CheckpointErrorKind
     {
         /// <summary>A kind this version of the SDK doesn't know.</summary>
@@ -31,8 +30,8 @@ namespace RevenueCatUI
         FlowResultSyncFailed
     }
 
-    /// <summary>Experimental, invite-only. An error the SDK asks the app to choose a dialog for.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>An error the SDK asks the app to choose a dialog for.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class CheckpointError
     {
         public CheckpointErrorKind Kind { get; }
@@ -56,8 +55,8 @@ namespace RevenueCatUI
         }
     }
 
-    /// <summary>Experimental, invite-only. Content for the SDK's error dialog. Both strings must be non-empty.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>Content for the SDK's error dialog. Both strings must be non-empty.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class CheckpointErrorDialog
     {
         public string Message { get; }
@@ -70,8 +69,8 @@ namespace RevenueCatUI
         }
     }
 
-    /// <summary>Experimental, invite-only. What the SDK should do with a checkpoint error.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>What the SDK should do with a checkpoint error.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class CheckpointErrorDialogOutcome
     {
         private readonly string _type;

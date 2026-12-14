@@ -1,11 +1,10 @@
-using RevenueCatUI.Internal;
 using System.Collections.Generic;
 using RevenueCat.SimpleJSON;
 
 namespace RevenueCatUI
 {
-    /// <summary>Experimental, invite-only. The result of passing a checkpoint.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>The result of passing a checkpoint.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class CheckpointResult
     {
         /// <summary>Null when the checkpoint had nothing to present.</summary>
@@ -22,8 +21,8 @@ namespace RevenueCatUI
         }
     }
 
-    /// <summary>Experimental, invite-only. What the customer obtained during the checkpoint's flow.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>What the customer obtained during the checkpoint's flow.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class FlowResult
     {
         public IReadOnlyList<ObtainedEntitlement> ObtainedEntitlements { get; }
@@ -43,8 +42,8 @@ namespace RevenueCatUI
         }
     }
 
-    /// <summary>Experimental, invite-only. An entitlement obtained during the checkpoint's flow.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>An entitlement obtained during the checkpoint's flow.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class ObtainedEntitlement
     {
         public Purchases.EntitlementInfo EntitlementInfo { get; }
@@ -55,8 +54,8 @@ namespace RevenueCatUI
         }
     }
 
-    /// <summary>Experimental, invite-only. A product obtained during the checkpoint's flow.</summary>
-    [System.Obsolete(CheckpointsApi.ExperimentalMessage)]
+    /// <summary>A product obtained during the checkpoint's flow.</summary>
+    /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
     public class ObtainedProduct
     {
         public Purchases.StoreProduct Product { get; }
