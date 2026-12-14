@@ -913,7 +913,7 @@ signedDiscountTimestamp:(NSString *)signedDiscountTimestamp {
 }
 
 - (NSString *)platformFlavorVersion {
-    return @"11.3.0";
+    return @"11.4.0";
 }
 
 @end
