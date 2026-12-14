@@ -4,6 +4,7 @@ import com.revenuecat.purchases.Purchases;
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams;
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointRun;
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointsExtensionsKt;
+import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointsManager;
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorDialogFactory;
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter;
 import com.unity3d.player.UnityPlayer;
@@ -33,8 +34,8 @@ public final class CompetingCheckpoint implements Continuation<CheckpointRun> {
             .setErrorDialogFactory((error, completion) ->
                 completion.complete(ErrorDialogFactory.Outcome.Suppress.INSTANCE))
             .build();
-        Object result = CheckpointsExtensionsKt.getCheckpointsManager(purchases)
-            .runCheckpoint(purchases, identifier, params, this);
+        CheckpointsManager manager = CheckpointsExtensionsKt.getCheckpointsManager(purchases);
+        Object result = manager.runCheckpoint(purchases, identifier, params, manager.new Invocation(null), this);
         if (result != IntrinsicsKt.getCOROUTINE_SUSPENDED()) resumeWith(result);
     }
 
