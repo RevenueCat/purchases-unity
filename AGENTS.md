@@ -2,6 +2,10 @@
 
 This file provides guidance to AI coding agents when working with code in this repository.
 
+## Where to make changes
+
+RevenueCat employees should make SDK changes in [`RevenueCat/purchases`](https://github.com/RevenueCat/purchases). External contributors should open pull requests in [`RevenueCat/purchases-unity`](https://github.com/RevenueCat/purchases-unity).
+
 ## Project Overview
 
 RevenueCat's official Unity SDK for in-app purchases and subscriptions. Provides C# scripts and native plugins for iOS and Android integration within Unity projects.
