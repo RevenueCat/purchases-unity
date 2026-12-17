@@ -151,6 +151,86 @@ namespace RevenueCat.Tests
             Assert.That(result.Flow.ObtainedProducts[0].Product.Identifier, Is.Not.Empty);
         }
 
+        private CheckpointResult PassResult(JSONNode payload)
+        {
+            CheckpointResult delivered = null;
+            var calls = 0;
+            _detachers.Add(CheckpointBridge.Start("upgrade", result =>
+            {
+                delivered = result;
+                calls++;
+            }, new CheckpointParams()));
+            var json = payload.ToString();
+            CheckpointBridge.OnPassed(_lastCallId, json);
+            CheckpointBridge.OnPassed(_lastCallId, json);
+            Assert.That(delivered, Is.Null);
+            _context.Drain();
+            Assert.That(calls, Is.EqualTo(1));
+            Assert.That(delivered, Is.Not.Null);
+            return delivered;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PassedResultHasPreExistingEntitlementWithoutObtainingIt(bool withFlow)
+        {
+            var payload = Result(withFlow);
+            if (withFlow) payload["flow"]["obtainedEntitlements"] = new JSONArray();
+
+            var result = PassResult(payload);
+
+            Assert.That(result.HasEntitlement("premium"), Is.True);
+            if (withFlow)
+            {
+                Assert.That(result.Flow.ObtainedEntitlements, Is.Empty);
+                Assert.That(result.Flow.ObtainedProducts.Count, Is.EqualTo(1));
+            }
+            else
+            {
+                Assert.That(result.Flow, Is.Null);
+            }
+        }
+
+        [Test]
+        public void PassedResultHasNewlyActiveEntitlement()
+        {
+            var result = PassResult(Result(true));
+
+            Assert.That(result.HasEntitlement("premium"), Is.True);
+            Assert.That(result.Flow.ObtainedEntitlements[0].EntitlementInfo.Identifier, Is.EqualTo("premium"));
+            Assert.That(result.Flow.ObtainedProducts.Count, Is.EqualTo(1));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PassedResultDoesNotHaveInactiveEntitlementEvenIfObtained(bool withFlow)
+        {
+            var payload = Result(withFlow);
+            payload["customer"]["entitlements"]["active"] = new JSONObject();
+            payload["customer"]["entitlements"]["all"]["premium"]["isActive"] = false;
+
+            var result = PassResult(payload);
+
+            Assert.That(result.Customer.Entitlements.All.ContainsKey("premium"), Is.True);
+            Assert.That(result.HasEntitlement("premium"), Is.False);
+            Assert.That(result.HasEntitlement("missing"), Is.False);
+        }
+
+        [TestCase("premium", true)]
+        [TestCase("Premium", false)]
+        [TestCase("PREMIUM", false)]
+        [TestCase("prem", false)]
+        [TestCase("premium ", false)]
+        [TestCase("monthly", false)]
+        [TestCase("missing", false)]
+        [TestCase("", false)]
+        public void PassedResultMatchesExactEntitlementIdentifier(string identifier, bool expected)
+        {
+            var result = PassResult(Result());
+
+            Assert.That(result.HasEntitlement(identifier), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ParametersPreserveNativeVariableTypesAndPresentationMode()
         {

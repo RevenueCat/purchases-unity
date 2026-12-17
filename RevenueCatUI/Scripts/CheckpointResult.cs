@@ -13,6 +13,13 @@ namespace RevenueCatUI
         /// <summary>Customer information after passing the checkpoint.</summary>
         public Purchases.CustomerInfo Customer { get; }
 
+        /// <summary>
+        /// Whether the customer has an active entitlement with this exact, case-sensitive identifier
+        /// in the customer information returned after passing the checkpoint, including entitlements
+        /// they already had before the flow.
+        /// </summary>
+        public bool HasEntitlement(string identifier) => Customer.Entitlements.Active.ContainsKey(identifier);
+
         internal CheckpointResult(JSONNode response)
         {
             Customer = new Purchases.CustomerInfo(response["customer"]);

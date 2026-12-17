@@ -18,6 +18,7 @@ namespace DefaultNamespace
             Action detach = Checkpoints.Checkpoint("upgrade", result =>
             {
                 Purchases.CustomerInfo customer = result.Customer;
+                bool hasEntitlement = result.HasEntitlement("premium");
                 FlowResult flow = result.Flow;
                 if (flow == null) return;
                 IReadOnlyList<ObtainedEntitlement> entitlements = flow.ObtainedEntitlements;
