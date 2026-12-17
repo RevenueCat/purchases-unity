@@ -280,7 +280,6 @@ GEM
     public_suffix (7.1.0)
     racc (1.8.1)
     rake (13.4.2)
-    rb-readline (0.5.5)
     rbs (4.3.0)
       logger
       prism (>= 1.6.0)
@@ -360,7 +359,6 @@ DEPENDENCIES
   danger
   fastlane
   fastlane-plugin-revenuecat_internal!
-  rb-readline
 
 BUNDLED WITH
    2.7.2
