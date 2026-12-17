@@ -3,7 +3,7 @@ using RevenueCat;
 
 public partial class Purchases
 {
-    private class PurchasesWrapperNoop : IPurchasesWrapper
+    private class PurchasesWrapperNoop : IPurchasesWrapper, IAdTrackingWrapper
     {
         public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
             Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
@@ -12,6 +12,18 @@ public partial class Purchases
             bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
             Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
         {
+        }
+
+        public bool IsAdTrackingEnabled { get; set; } = true;
+
+        void IAdTrackingWrapper.Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
+            Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
+            bool shouldShowInAppMessagesAutomatically, Purchases.EntitlementVerificationMode entitlementVerificationMode,
+            bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled,
+            string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+            Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode, bool adTrackingEnabled)
+        {
+            IsAdTrackingEnabled = adTrackingEnabled;
         }
 
         public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,

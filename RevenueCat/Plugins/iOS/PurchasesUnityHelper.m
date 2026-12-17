@@ -90,7 +90,8 @@ purchasesAreCompletedBy:(NSString *)purchasesAreCompletedBy
  preferredUILocaleOverride:(nullable NSString *)preferredUILocaleOverride
  useExternalPurchaseCustomLinks:(BOOL)useExternalPurchaseCustomLinks
  enableExternalPurchasesInSimulator:(BOOL)enableExternalPurchasesInSimulator
- deviceIdentifierCollectionMode:(nullable NSString *)deviceIdentifierCollectionMode {
+ deviceIdentifierCollectionMode:(nullable NSString *)deviceIdentifierCollectionMode
+              adTrackingEnabled:(BOOL)adTrackingEnabled {
     self.products = nil;
     self.gameObject = nil;
 
@@ -125,7 +126,8 @@ automaticDeviceIdentifierCollectionEnabled:automaticDeviceIdentifierCollectionEn
   enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator
                           iamEnabled:NO
                  keychainAccessGroup:nil
-      deviceIdentifierCollectionMode:deviceIdentifierCollectionMode];
+      deviceIdentifierCollectionMode:deviceIdentifierCollectionMode
+                   adTrackingEnabled:@(adTrackingEnabled)];
 
     self.gameObject = gameObject;
     [[RCPurchases sharedPurchases] setDelegate:self];
@@ -943,7 +945,8 @@ void _RCSetupPurchases(const char *gameObject,
                        const char *preferredUILocaleOverride,
                        const BOOL useExternalPurchaseCustomLinks,
                        const BOOL enableExternalPurchasesInSimulator,
-                       const char *deviceIdentifierCollectionMode) {
+                       const char *deviceIdentifierCollectionMode,
+                       const int adTrackingEnabled) {
     [_RCUnityHelperShared() setupPurchases:convertCString(apiKey)
                                  appUserID:convertCString(appUserID)
                                 gameObject:convertCString(gameObject)
@@ -958,7 +961,8 @@ automaticDeviceIdentifierCollectionEnabled:automaticDeviceIdentifierCollectionEn
                  preferredUILocaleOverride:convertCString(preferredUILocaleOverride)
             useExternalPurchaseCustomLinks:useExternalPurchaseCustomLinks
         enableExternalPurchasesInSimulator:enableExternalPurchasesInSimulator
-            deviceIdentifierCollectionMode:convertCString(deviceIdentifierCollectionMode)];
+            deviceIdentifierCollectionMode:convertCString(deviceIdentifierCollectionMode)
+                         adTrackingEnabled:adTrackingEnabled != 0];
 }
 
 void _RCGetStorefront() {
@@ -1300,6 +1304,19 @@ void _RCTrackCustomPaywallImpression(const char *paywallId, const char *offering
     [_RCUnityHelperShared() trackCustomPaywallImpression:convertCString(paywallId)
                                               offeringId:convertCString(offeringId)
                                 presentedOfferingContext:convertCString(presentedOfferingContextJson)];
+}
+
+int _RCGetAdTrackingEnabled(void) {
+    if (@available(iOS 15.0, *)) {
+        return [RCCommonFunctionality adTrackingEnabled] ? 1 : 0;
+    }
+    return 0;
+}
+
+void _RCSetAdTrackingEnabled(int enabled) {
+    if (@available(iOS 15.0, *)) {
+        [RCCommonFunctionality setAdTrackingEnabled:enabled != 0];
+    }
 }
 
 void _RCTrackAdDisplayed(const char *dataJson) {

@@ -89,6 +89,9 @@ public partial class Purchases : MonoBehaviour
              "in Google Play). Note that entitlements are not granted until payment is done. Disabled by default.")]
     public bool pendingTransactionsForPrepaidPlansEnabled = false;
 
+    [Tooltip("Whether RevenueCat records new ad events at startup. Ignored when Use Runtime Setup is enabled.")]
+    public bool adTrackingEnabled = true;
+
     [Header("Advanced")]
     [Tooltip("Set this property to your proxy URL before configuring Purchases *only* if you've received " +
              "a proxy key value from your RevenueCat contact.\n" +
@@ -152,7 +155,8 @@ public partial class Purchases : MonoBehaviour
             .SetStoreKitVersion(storeKitVersion)
             .SetShouldShowInAppMessagesAutomatically(shouldShowInAppMessagesAutomatically)
             .SetEntitlementVerificationMode(entitlementVerificationMode)
-            .SetPendingTransactionsForPrepaidPlansEnabled(pendingTransactionsForPrepaidPlansEnabled);
+            .SetPendingTransactionsForPrepaidPlansEnabled(pendingTransactionsForPrepaidPlansEnabled)
+            .SetAdTrackingEnabled(adTrackingEnabled);
 
         Configure(builder.Build());
     }
@@ -195,6 +199,19 @@ public partial class Purchases : MonoBehaviour
     public void Configure(PurchasesConfiguration purchasesConfiguration)
     {
         var dangerousSettings = purchasesConfiguration.DangerousSettings.Serialize().ToString();
+        if (_wrapper is IAdTrackingWrapper adTrackingWrapper)
+        {
+            adTrackingWrapper.Setup(gameObject.name, purchasesConfiguration.ApiKey, purchasesConfiguration.AppUserId,
+                purchasesConfiguration.PurchasesAreCompletedBy, purchasesConfiguration.StoreKitVersion, purchasesConfiguration.UserDefaultsSuiteName,
+                purchasesConfiguration.UseAmazon, dangerousSettings, purchasesConfiguration.ShouldShowInAppMessagesAutomatically,
+                purchasesConfiguration.EntitlementVerificationMode, purchasesConfiguration.PendingTransactionsForPrepaidPlansEnabled,
+                purchasesConfiguration.DiagnosticsEnabled, purchasesConfiguration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled,
+                purchasesConfiguration.PreferredUILocaleOverride, purchasesConfiguration.UseExternalPurchaseCustomLinks,
+                purchasesConfiguration.EnableExternalPurchasesInSimulator, purchasesConfiguration.DeviceIdentifierCollectionMode,
+                purchasesConfiguration.AdTrackingEnabled);
+            return;
+        }
+
         _wrapper.Setup(gameObject.name, purchasesConfiguration.ApiKey, purchasesConfiguration.AppUserId,
             purchasesConfiguration.PurchasesAreCompletedBy, purchasesConfiguration.StoreKitVersion, purchasesConfiguration.UserDefaultsSuiteName,
             purchasesConfiguration.UseAmazon, dangerousSettings, purchasesConfiguration.ShouldShowInAppMessagesAutomatically,

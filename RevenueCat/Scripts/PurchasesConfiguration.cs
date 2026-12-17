@@ -34,6 +34,8 @@ public partial class Purchases
         public readonly EntitlementVerificationMode EntitlementVerificationMode;
         public readonly bool PendingTransactionsForPrepaidPlansEnabled;
         public readonly bool DiagnosticsEnabled;
+        /// <summary>Whether recording new ad events starts enabled.</summary>
+        public readonly bool AdTrackingEnabled;
         [Obsolete("Deprecated, use DeviceIdentifierCollectionMode instead.")]
         public readonly bool AutomaticDeviceIdentifierCollectionEnabled;
         internal readonly bool? ConfiguredAutomaticDeviceIdentifierCollectionEnabled;
@@ -48,7 +50,8 @@ public partial class Purchases
             bool useAmazon, DangerousSettings dangerousSettings, StoreKitVersion storeKitVersion, bool shouldShowInAppMessagesAutomatically,
             EntitlementVerificationMode entitlementVerificationMode, bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled,
             bool? automaticDeviceIdentifierCollectionEnabled, DeviceIdentifierCollectionMode deviceIdentifierCollectionMode,
-            string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator)
+            string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+            bool adTrackingEnabled)
         {
             ApiKey = apiKey;
             AppUserId = appUserId;
@@ -61,6 +64,7 @@ public partial class Purchases
             EntitlementVerificationMode = entitlementVerificationMode;
             PendingTransactionsForPrepaidPlansEnabled = pendingTransactionsForPrepaidPlansEnabled;
             DiagnosticsEnabled = diagnosticsEnabled;
+            AdTrackingEnabled = adTrackingEnabled;
 #pragma warning disable CS0618
             AutomaticDeviceIdentifierCollectionEnabled = deviceIdentifierCollectionMode != null
                 ? deviceIdentifierCollectionMode == DeviceIdentifierCollectionMode.Automatic
@@ -105,6 +109,7 @@ public partial class Purchases
             private EntitlementVerificationMode _entitlementVerificationMode = EntitlementVerificationMode.Informational;
             private bool _pendingTransactionsForPrepaidPlansEnabled;
             private bool _diagnosticsEnabled;
+            private bool _adTrackingEnabled = true;
             private bool? _automaticDeviceIdentifierCollectionEnabled;
             private DeviceIdentifierCollectionMode _deviceIdentifierCollectionMode;
             private string _preferredUILocaleOverride;
@@ -128,7 +133,17 @@ public partial class Purchases
                     _useAmazon, _dangerousSettings, _storeKitVersion, _shouldShowInAppMessagesAutomatically,
                     _entitlementVerificationMode, _pendingTransactionsForPrepaidPlansEnabled, _diagnosticsEnabled,
                     _automaticDeviceIdentifierCollectionEnabled, _deviceIdentifierCollectionMode, _preferredUILocaleOverride,
-                    _useExternalPurchaseCustomLinks, _enableExternalPurchasesInSimulator);
+                    _useExternalPurchaseCustomLinks, _enableExternalPurchasesInSimulator, _adTrackingEnabled);
+            }
+
+            /// <summary>
+            /// Sets whether recording new ad events starts enabled. Defaults to true.
+            /// Use <see cref="RevenueCat.AdTracker.IsEnabled"/> to change it after configuration.
+            /// </summary>
+            public Builder SetAdTrackingEnabled(bool adTrackingEnabled)
+            {
+                _adTrackingEnabled = adTrackingEnabled;
+                return this;
             }
 
             public Builder SetAppUserId(string appUserId)

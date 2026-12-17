@@ -232,7 +232,9 @@ public class PurchasesAPITests : MonoBehaviour
             .SetPreferredUILocaleOverride("de_DE")
             .SetUseExternalPurchaseCustomLinks(true)
             .SetEnableExternalPurchasesInSimulator(false)
+            .SetAdTrackingEnabled(false)
             .Build();
+        purchases.adTrackingEnabled = purchasesConfiguration.AdTrackingEnabled;
         purchases.Configure(purchasesConfiguration);
         purchases.RecordPurchase("product_id", (transaction, error) => 
         {
@@ -263,6 +265,8 @@ public class PurchasesAPITests : MonoBehaviour
         purchases.TrackCustomPaywallImpression(new Purchases.CustomPaywallImpressionParams("my_custom_paywall", paramsOffering));
 
         // Ad tracking API tests
+        bool isAdTrackingEnabled = purchases.AdTracker.IsEnabled;
+        purchases.AdTracker.IsEnabled = !isAdTrackingEnabled;
         purchases.AdTracker.TrackAdDisplayed(new AdDisplayedData(AdTracker.MediatorName.AdMob, AdTracker.Format.Banner, "ad_unit", "imp_001"));
         purchases.AdTracker.TrackAdDisplayed(new AdDisplayedData(AdTracker.MediatorName.AdMob, AdTracker.Format.Rewarded, "ad_unit", "imp_002", networkName: "network", placement: "main_menu"));
         purchases.AdTracker.TrackAdOpened(new AdOpenedData(AdTracker.MediatorName.AppLovin, AdTracker.Format.Interstitial, "ad_unit", "imp_003"));

@@ -23,6 +23,7 @@ namespace RevenueCat.Tests
                 Is.EqualTo(Purchases.EntitlementVerificationMode.Informational));
             Assert.That(configuration.PendingTransactionsForPrepaidPlansEnabled, Is.False);
             Assert.That(configuration.DiagnosticsEnabled, Is.False);
+            Assert.That(configuration.AdTrackingEnabled, Is.True);
             Assert.That(configuration.AutomaticDeviceIdentifierCollectionEnabled, Is.True);
             Assert.That(configuration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled, Is.Null);
             Assert.That(configuration.DeviceIdentifierCollectionMode, Is.Null);
@@ -47,6 +48,7 @@ namespace RevenueCat.Tests
                 .SetEntitlementVerificationMode(Purchases.EntitlementVerificationMode.Informational)
                 .SetPendingTransactionsForPrepaidPlansEnabled(true)
                 .SetDiagnosticsEnabled(true)
+                .SetAdTrackingEnabled(false)
                 .SetAutomaticDeviceIdentifierCollectionEnabled(false)
                 .SetDeviceIdentifierCollectionMode(Purchases.DeviceIdentifierCollectionMode.ManualOnly)
                 .SetPreferredUILocaleOverride("de_DE")
@@ -64,6 +66,7 @@ namespace RevenueCat.Tests
             Assert.That(configuration.EntitlementVerificationMode, Is.EqualTo(Purchases.EntitlementVerificationMode.Informational));
             Assert.That(configuration.PendingTransactionsForPrepaidPlansEnabled, Is.True);
             Assert.That(configuration.DiagnosticsEnabled, Is.True);
+            Assert.That(configuration.AdTrackingEnabled, Is.False);
             Assert.That(configuration.AutomaticDeviceIdentifierCollectionEnabled, Is.False);
             Assert.That(configuration.ConfiguredAutomaticDeviceIdentifierCollectionEnabled, Is.False);
             Assert.That(configuration.DeviceIdentifierCollectionMode,

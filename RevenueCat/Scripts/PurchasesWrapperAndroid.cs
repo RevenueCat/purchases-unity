@@ -4,7 +4,7 @@ using RevenueCat.SimpleJSON;
 using UnityEngine;
 
 #if UNITY_ANDROID
-public class PurchasesWrapperAndroid : IPurchasesWrapper, IAdRewardsWrapper
+public class PurchasesWrapperAndroid : IPurchasesWrapper, IAdRewardsWrapper, IAdTrackingWrapper
 {
     [SuppressMessage("ReSharper", "NotAccessedField.Local")]
     private class ProductsRequest
@@ -106,13 +106,51 @@ public class PurchasesWrapperAndroid : IPurchasesWrapper, IAdRewardsWrapper
         bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
         Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
+        ((IAdTrackingWrapper)this).Setup(gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion,
+            userDefaultsSuiteName, useAmazon, dangerousSettingsJson, shouldShowInAppMessagesAutomatically,
+            entitlementVerificationMode, pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
+            automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, useExternalPurchaseCustomLinks,
+            enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode, adTrackingEnabled: true);
+    }
+
+    bool IAdTrackingWrapper.IsAdTrackingEnabled
+    {
+        get
+        {
+            EnsureConfigured();
+            return CallPurchases<bool>("getAdTrackingEnabled");
+        }
+        set
+        {
+            EnsureConfigured();
+            CallPurchases("setAdTrackingEnabled", value);
+        }
+    }
+
+    private void EnsureConfigured()
+    {
+        if (!IsConfigured())
+        {
+            throw new System.InvalidOperationException(
+                "Configure Purchases before accessing AdTracker.IsEnabled. " +
+                "Use PurchasesConfiguration.Builder.SetAdTrackingEnabled to set the initial value.");
+        }
+    }
+
+    void IAdTrackingWrapper.Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy, Purchases.StoreKitVersion storeKitVersion,
+        string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson, bool shouldShowInAppMessagesAutomatically,
+        Purchases.EntitlementVerificationMode entitlementVerificationMode, bool pendingTransactionsForPrepaidPlansEnabled,
+        bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
+        bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode, bool adTrackingEnabled)
+    {
         using (var automaticDeviceIdentifierCollectionEnabledObject = automaticDeviceIdentifierCollectionEnabled.HasValue
                    ? new AndroidJavaObject("java.lang.Boolean", automaticDeviceIdentifierCollectionEnabled.Value)
                    : null)
         {
             CallPurchases("setup", apiKey, appUserId, gameObject, purchasesAreCompletedBy.Name(), userDefaultsSuiteName, useAmazon, shouldShowInAppMessagesAutomatically,
                 dangerousSettingsJson, entitlementVerificationMode.Name(), pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
-                automaticDeviceIdentifierCollectionEnabledObject, preferredUILocaleOverride, deviceIdentifierCollectionMode?.Value);
+                automaticDeviceIdentifierCollectionEnabledObject, preferredUILocaleOverride, deviceIdentifierCollectionMode?.Value, adTrackingEnabled);
         }
     }
 

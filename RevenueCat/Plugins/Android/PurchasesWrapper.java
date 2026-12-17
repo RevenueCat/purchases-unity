@@ -100,7 +100,8 @@ public class PurchasesWrapper {
                              boolean diagnosticsEnabled,
                              Boolean automaticDeviceIdentifierCollectionEnabled,
                              String preferredUILocaleOverride,
-                             String deviceIdentifierCollectionMode) {
+                             String deviceIdentifierCollectionMode,
+                             boolean adTrackingEnabled) {
         PurchasesWrapper.gameObject = gameObject;
         PlatformInfo platformInfo = new PlatformInfo(PLATFORM_NAME, PLUGIN_VERSION);
         Store store = useAmazon ? Store.AMAZON : Store.PLAY_STORE;
@@ -109,7 +110,7 @@ public class PurchasesWrapper {
                 dangerousSettings, shouldShowInAppMessagesAutomatically, entitlementVerificationMode,
                 pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
                 automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, null, null,
-                deviceIdentifierCollectionMode);
+                deviceIdentifierCollectionMode, adTrackingEnabled);
         Purchases.getSharedInstance().setUpdatedCustomerInfoListener(listener);
     }
 
@@ -827,6 +828,16 @@ public class PurchasesWrapper {
             map.put(key, jsonObject.isNull(key) ? null : jsonObject.get(key));
         }
         return map;
+    }
+
+    @Keep
+    public static boolean getAdTrackingEnabled() {
+        return CommonKt.isAdTrackingEnabled();
+    }
+
+    @Keep
+    public static void setAdTrackingEnabled(boolean enabled) {
+        CommonKt.setAdTrackingEnabled(enabled);
     }
 
     public static void trackAdDisplayed(String dataJson) {

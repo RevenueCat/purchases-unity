@@ -92,6 +92,23 @@ namespace RevenueCat
             _wrapper = wrapper;
         }
 
+        /// <summary>
+        /// Whether the SDK records new ad events. Requires Purchases to be configured on native platforms.
+        /// On iOS versions earlier than 15, reads return false and writes have no effect.
+        /// </summary>
+        /// <exception cref="System.InvalidOperationException">Purchases has not been configured on a native platform.</exception>
+        public bool IsEnabled
+        {
+            get => (_wrapper as IAdTrackingWrapper)?.IsAdTrackingEnabled ?? false;
+            set
+            {
+                if (_wrapper is IAdTrackingWrapper wrapper)
+                {
+                    wrapper.IsAdTrackingEnabled = value;
+                }
+            }
+        }
+
         public void TrackAdDisplayed(AdDisplayedData data) => _wrapper.TrackAdDisplayed(data);
         public void TrackAdOpened(AdOpenedData data) => _wrapper.TrackAdOpened(data);
         public void TrackAdRevenue(AdRevenueData data) => _wrapper.TrackAdRevenue(data);

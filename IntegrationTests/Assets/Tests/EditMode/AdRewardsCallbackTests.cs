@@ -154,6 +154,19 @@ namespace RevenueCat.Tests
         }
 
         [Test]
+        public void EditorWrapperUsesInitialAdTrackingStateAndSupportsRuntimeChanges()
+        {
+            var type = typeof(Purchases).GetNestedType("PurchasesWrapperNoop", BindingFlags.NonPublic);
+            _purchases.SetWrapper((IPurchasesWrapper)Activator.CreateInstance(type, true));
+            _purchases.Configure(Purchases.PurchasesConfiguration.Builder.Init("test_api_key")
+                .SetAdTrackingEnabled(false).Build());
+
+            Assert.That(_purchases.AdTracker.IsEnabled, Is.False);
+            _purchases.AdTracker.IsEnabled = true;
+            Assert.That(_purchases.AdTracker.IsEnabled, Is.True);
+        }
+
+        [Test]
         public void WrapperWithoutTheOptionalCapabilityCompletesAsUnavailable()
         {
             var type = typeof(Purchases).GetNestedType("PurchasesWrapperNoop", BindingFlags.NonPublic);

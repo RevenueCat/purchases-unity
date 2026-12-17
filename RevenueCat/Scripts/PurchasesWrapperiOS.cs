@@ -5,7 +5,7 @@ using RevenueCat;
 using UnityEngine;
 
 #if UNITY_IOS || UNITY_VISIONOS
-public class PurchasesWrapperiOS : IPurchasesWrapper, IAdRewardsWrapper
+public class PurchasesWrapperiOS : IPurchasesWrapper, IAdRewardsWrapper, IAdTrackingWrapper
 {
     [DllImport("__Internal")]
     private static extern void _RCSetupPurchases(string gameObject, string apiKey, string appUserId, string purchasesAreCompletedBy,
@@ -14,7 +14,7 @@ public class PurchasesWrapperiOS : IPurchasesWrapper, IAdRewardsWrapper
                                                  string entitlementVerificationMode, bool diagnosticsEnabled,
                                                  int automaticDeviceIdentifierCollectionEnabled, string preferredUILocaleOverride,
                                                  bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
-                                                 string deviceIdentifierCollectionMode);
+                                                 string deviceIdentifierCollectionMode, int adTrackingEnabled);
     public void Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
         Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
         bool shouldShowInAppMessagesAutomatically, bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled,
@@ -36,11 +36,55 @@ public class PurchasesWrapperiOS : IPurchasesWrapper, IAdRewardsWrapper
         string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
         Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode)
     {
+        ((IAdTrackingWrapper)this).Setup(gameObject, apiKey, appUserId, purchasesAreCompletedBy, storeKitVersion,
+            userDefaultsSuiteName, useAmazon, dangerousSettingsJson, shouldShowInAppMessagesAutomatically,
+            entitlementVerificationMode, pendingTransactionsForPrepaidPlansEnabled, diagnosticsEnabled,
+            automaticDeviceIdentifierCollectionEnabled, preferredUILocaleOverride, useExternalPurchaseCustomLinks,
+            enableExternalPurchasesInSimulator, deviceIdentifierCollectionMode, adTrackingEnabled: true);
+    }
+
+    [DllImport("__Internal")]
+    private static extern int _RCGetAdTrackingEnabled();
+
+    [DllImport("__Internal")]
+    private static extern void _RCSetAdTrackingEnabled(int enabled);
+
+    bool IAdTrackingWrapper.IsAdTrackingEnabled
+    {
+        get
+        {
+            EnsureConfigured();
+            return _RCGetAdTrackingEnabled() != 0;
+        }
+        set
+        {
+            EnsureConfigured();
+            _RCSetAdTrackingEnabled(value ? 1 : 0);
+        }
+    }
+
+    private void EnsureConfigured()
+    {
+        if (!IsConfigured())
+        {
+            throw new System.InvalidOperationException(
+                "Configure Purchases before accessing AdTracker.IsEnabled. " +
+                "Use PurchasesConfiguration.Builder.SetAdTrackingEnabled to set the initial value.");
+        }
+    }
+
+    void IAdTrackingWrapper.Setup(string gameObject, string apiKey, string appUserId, Purchases.PurchasesAreCompletedBy purchasesAreCompletedBy,
+        Purchases.StoreKitVersion storeKitVersion, string userDefaultsSuiteName, bool useAmazon, string dangerousSettingsJson,
+        bool shouldShowInAppMessagesAutomatically, Purchases.EntitlementVerificationMode entitlementVerificationMode,
+        bool pendingTransactionsForPrepaidPlansEnabled, bool diagnosticsEnabled, bool? automaticDeviceIdentifierCollectionEnabled,
+        string preferredUILocaleOverride, bool useExternalPurchaseCustomLinks, bool enableExternalPurchasesInSimulator,
+        Purchases.DeviceIdentifierCollectionMode deviceIdentifierCollectionMode, bool adTrackingEnabled)
+    {
         _RCSetupPurchases(gameObject, apiKey, appUserId, purchasesAreCompletedBy.Name(), storeKitVersion.Name(),
             userDefaultsSuiteName, dangerousSettingsJson, shouldShowInAppMessagesAutomatically, entitlementVerificationMode.Name(),
             diagnosticsEnabled, automaticDeviceIdentifierCollectionEnabled.HasValue ? (automaticDeviceIdentifierCollectionEnabled.Value ? 1 : 0) : -1,
             preferredUILocaleOverride, useExternalPurchaseCustomLinks, enableExternalPurchasesInSimulator,
-            deviceIdentifierCollectionMode?.Value);
+            deviceIdentifierCollectionMode?.Value, adTrackingEnabled ? 1 : 0);
     }
 
     [DllImport("__Internal")]
