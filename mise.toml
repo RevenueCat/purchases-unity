@@ -5,4 +5,4 @@ lockfile = true
 compile = false
 
 [tools]
-ruby = "3.3.14"
+ruby = "3.4.13"
