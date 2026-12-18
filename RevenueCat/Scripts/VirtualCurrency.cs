@@ -10,6 +10,8 @@ public partial class Purchases
     {
         /// <summary>
         /// The virtual currency's balance.
+        /// The maximum supported balance is 2,000,000,000 (two billion).
+        /// Negative balances are not supported.
         /// </summary>
         public readonly int Balance;
 
