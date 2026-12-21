@@ -29,7 +29,7 @@ namespace RevenueCatUI
 
         /// <summary>
         /// Chooses custom error dialog content, the SDK's default dialog, or no dialog.
-        /// The SDK still presents and dismisses the dialog. Null uses the SDK's default handling.
+        /// The SDK still presents and dismisses the dialog. Null inherits the registered factory.
         /// </summary>
         public CheckpointErrorDialogFactory ErrorDialogFactory { get; }
 

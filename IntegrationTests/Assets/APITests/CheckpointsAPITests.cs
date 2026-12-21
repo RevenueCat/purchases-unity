@@ -64,6 +64,8 @@ namespace DefaultNamespace
                 CheckpointErrorDialogOutcome suppress = CheckpointErrorDialogOutcome.Suppress();
                 return CheckpointErrorDialogOutcome.Show(dialog);
             };
+            Checkpoints.SetErrorDialogFactory(factory);
+            Checkpoints.SetErrorDialogFactory(null);
             var factoryParameters = new CheckpointParams(errorDialogFactory: factory);
             CheckpointErrorDialogFactory errorDialogFactory = factoryParameters.ErrorDialogFactory;
         }

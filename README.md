@@ -29,6 +29,10 @@ Action detach = Checkpoints.Checkpoint("upgrade", result =>
 
 Call `detach()` when the owning screen is destroyed. Checkpoints require a native iOS 15+ or Android build.
 
+Call `Checkpoints.SetErrorDialogFactory(factory)` on the Unity main thread to customize error dialogs for future explicit checkpoint calls. The factory can return `CheckpointErrorDialogOutcome.Show(dialog)`, `UseDefault()`, or `Suppress()` asynchronously. The SDK falls back to its default handling if the factory fails or returns an invalid outcome.
+
+Use `new CheckpointParams(errorDialogFactory: factory)` to override the app-wide factory for one call. Omitting the per-call factory or passing `null` inherits the registered factory. Calling `SetErrorDialogFactory` again replaces the registration, and passing `null` clears it.
+
 ## Installation
 
 Install the core package from OpenUPM with the [OpenUPM CLI](https://openupm.com/docs/getting-started.html):

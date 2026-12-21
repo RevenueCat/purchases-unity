@@ -46,6 +46,7 @@ namespace RevenueCatUI.Internal
 
         // Set by Checkpoints.SetPaywallPresenter. Each call captures it when it starts.
         internal static CheckpointPaywallPresenter PaywallPresenter;
+        internal static CheckpointErrorDialogFactory ErrorDialogFactory;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -54,6 +55,7 @@ namespace RevenueCatUI.Internal
             SendToNative = SendToPlatform;
             StartNative = StartOnPlatform;
             PaywallPresenter = null;
+            ErrorDialogFactory = null;
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             InvalidateNativePresentations();
 #endif
@@ -63,7 +65,7 @@ namespace RevenueCatUI.Internal
         {
             var presenter = parameters.PaywallPresenter ?? PaywallPresenter;
             var callId = Guid.NewGuid().ToString();
-            var factory = parameters.ErrorDialogFactory;
+            var factory = parameters.ErrorDialogFactory ?? ErrorDialogFactory;
             var detach = Register(callId, callback, presenter, factory);
             try
             {

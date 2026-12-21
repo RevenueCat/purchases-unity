@@ -61,7 +61,12 @@ namespace RevenueCat.Tests
 
         private string StartWithFactory(CheckpointErrorDialogFactory factory)
         {
-            _detachers.Add(CheckpointBridge.Start("upgrade", _ => { }, new CheckpointParams(errorDialogFactory: factory)));
+            return StartWithParams(new CheckpointParams(errorDialogFactory: factory));
+        }
+
+        private string StartWithParams(CheckpointParams parameters)
+        {
+            _detachers.Add(CheckpointBridge.Start("upgrade", _ => { }, parameters));
             return _lastCallId;
         }
 
@@ -103,6 +108,7 @@ namespace RevenueCat.Tests
             foreach (var detach in _detachers) detach();
             _detachers.Clear();
             Checkpoints.SetPaywallPresenter(null);
+            Checkpoints.SetErrorDialogFactory(null);
             CheckpointBridge.StartNative = _previousStartNative;
             CheckpointBridge.SendToNative = _previousSendToNative;
             SynchronizationContext.SetSynchronizationContext(_previousContext);
@@ -663,15 +669,16 @@ namespace RevenueCat.Tests
         }
 
         [Test]
-        public void UsesTypedAsyncErrorFactoryAndMapsPrimaryButtonTitle()
+        public void UsesTypedAsyncGlobalErrorFactoryAndMapsPrimaryButtonTitle()
         {
             CheckpointError received = null;
-            var callId = StartWithFactory(async error =>
+            Checkpoints.SetErrorDialogFactory(async error =>
             {
                 received = error;
                 await Task.Yield();
                 return CheckpointErrorDialogOutcome.Show(new CheckpointErrorDialog("Try again", "OK"));
             });
+            var callId = StartWithParams(new CheckpointParams());
             Assert.That(_lastHasErrorDialogFactory, Is.True);
             CheckpointBridge.OnErrorDialogRequested(callId, "request", Error);
             Assert.That(received, Is.Null, "The factory runs on the Unity main thread, not the native one.");
@@ -683,6 +690,62 @@ namespace RevenueCat.Tests
             {
                 "resolveErrorDialog(request, {\"type\":\"show\",\"dialog\":{\"message\":\"Try again\",\"buttonTitle\":\"OK\"}})"
             }));
+        }
+
+        [Test]
+        public void CapturesGlobalErrorFactoryAtStartAcrossReplacementAndClear()
+        {
+            var options = new CheckpointParams(errorDialogFactory: null);
+            Checkpoints.SetErrorDialogFactory(_ => Task.FromResult(CheckpointErrorDialogOutcome.Suppress()));
+            var first = StartWithParams(options);
+            Assert.That(_lastHasErrorDialogFactory, Is.True);
+
+            Checkpoints.SetErrorDialogFactory(_ => Task.FromResult(
+                CheckpointErrorDialogOutcome.Show(new CheckpointErrorDialog("Replacement", "OK"))));
+            var second = StartWithParams(options);
+            Assert.That(_lastHasErrorDialogFactory, Is.True);
+
+            Checkpoints.SetErrorDialogFactory(null);
+            StartWithParams(options);
+            Assert.That(_lastHasErrorDialogFactory, Is.False);
+
+            CheckpointBridge.OnErrorDialogRequested(second, "two", Error);
+            CheckpointBridge.OnErrorDialogRequested(first, "one", Error);
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "resolveErrorDialog(two, {\"type\":\"show\",\"dialog\":{\"message\":\"Replacement\",\"buttonTitle\":\"OK\"}})",
+                "resolveErrorDialog(one, {\"type\":\"suppress\"})"
+            }));
+        }
+
+        [Test]
+        public void PerCallFactoryOverridesOnlyItsOwnCall()
+        {
+            Checkpoints.SetErrorDialogFactory(_ => Task.FromResult(CheckpointErrorDialogOutcome.Suppress()));
+            var overridden = StartWithParams(new CheckpointParams(
+                errorDialogFactory: _ => Task.FromResult(CheckpointErrorDialogOutcome.UseDefault())));
+            Assert.That(_lastHasErrorDialogFactory, Is.True);
+            var inherited = StartWithParams(new CheckpointParams());
+            Assert.That(_lastHasErrorDialogFactory, Is.True);
+
+            CheckpointBridge.OnErrorDialogRequested(overridden, "override", Error);
+            CheckpointBridge.OnErrorDialogRequested(inherited, "global", Error);
+            _context.Drain();
+            Assert.That(_native, Is.EqualTo(new[]
+            {
+                "resolveErrorDialog(override, {\"type\":\"useDefault\"})",
+                "resolveErrorDialog(global, {\"type\":\"suppress\"})"
+            }));
+        }
+
+        [Test]
+        public void SubsystemRegistrationClearsGlobalErrorFactory()
+        {
+            Checkpoints.SetErrorDialogFactory(_ => Task.FromResult(CheckpointErrorDialogOutcome.Suppress()));
+            typeof(CheckpointBridge).GetMethod("Reset",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            Assert.That(CheckpointBridge.ErrorDialogFactory, Is.Null);
         }
 
         [Test]

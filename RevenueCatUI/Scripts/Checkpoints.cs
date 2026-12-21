@@ -11,7 +11,8 @@ namespace RevenueCatUI
         /// Calls onPassed once, on the Unity main thread, only when the app can continue past
         /// the checkpoint. It is not called when the user backs out, a blocking error occurs,
         /// or another checkpoint owns presentation. By default, the SDK shows its native error dialog.
-        /// Use <see cref="CheckpointParams.ErrorDialogFactory"/> to change the dialog text or suppress the dialog.
+        /// Customize error handling with <see cref="SetErrorDialogFactory"/> or
+        /// <see cref="CheckpointParams.ErrorDialogFactory"/>.
         /// A checkpoint that cannot start (for example, Purchases is not configured or iOS is older
         /// than 15) logs an error and does not call onPassed.
         /// When the checkpoint presents a paywall, the SDK calls onPassed only after the presentation ends
@@ -78,6 +79,18 @@ namespace RevenueCatUI
         public static void SetPaywallPresenter(CheckpointPaywallPresenter presenter)
         {
             CheckpointBridge.PaywallPresenter = presenter;
+        }
+
+        /// <summary>
+        /// Registers or replaces the app-wide factory for future explicit checkpoint calls.
+        /// Pass null to clear it. Each call captures its selected factory when it starts.
+        /// A per-call <see cref="CheckpointParams.ErrorDialogFactory"/> takes precedence.
+        /// Call from the Unity main thread.
+        /// </summary>
+        /// <remarks>Experimental: this API is unstable and may change in a future release.</remarks>
+        public static void SetErrorDialogFactory(CheckpointErrorDialogFactory factory)
+        {
+            CheckpointBridge.ErrorDialogFactory = factory;
         }
     }
 }
