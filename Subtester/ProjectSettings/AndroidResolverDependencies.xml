@@ -2,9 +2,9 @@
   <packages>
     <package>androidx.activity:activity:1.8.2</package>
     <package>androidx.annotation:annotation:[1.2.0]</package>
-    <package>com.revenuecat.purchases:purchases-hybrid-common:[22.2.1]</package>
-    <package>com.revenuecat.purchases:purchases-hybrid-common-store-amazon:[22.2.1]</package>
-    <package>com.revenuecat.purchases:purchases-hybrid-common-ui:[22.2.1]</package>
+    <package>com.revenuecat.purchases:purchases-hybrid-common:[22.3.0]</package>
+    <package>com.revenuecat.purchases:purchases-hybrid-common-store-amazon:[22.3.0]</package>
+    <package>com.revenuecat.purchases:purchases-hybrid-common-ui:[22.3.0]</package>
   </packages>
   <files />
   <settings>
