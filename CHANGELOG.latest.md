@@ -1,19 +1,15 @@
 ## RevenueCat SDK
-### ✨ New Features
-* feat(unity): support app-wide checkpoint error handling ([`2bc8114`](https://github.com/RevenueCat/purchases-unity/commit/2bc811465b5ac77ac4d624ec8118b79baa98f298)) via Cesar de la Vega (@vegaro) ([RevenueCat/purchases#350](https://github.com/RevenueCat/purchases/pull/350))
 ### 📦 Dependency Updates
-* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.2.0 ([`524b3e2`](https://github.com/RevenueCat/purchases-unity/commit/524b3e2395c2d78378072b13b08d68ace01d1699)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#508](https://github.com/RevenueCat/purchases/pull/508))
-  * [iOS 5.114.0](https://github.com/RevenueCat/purchases-ios/releases/tag/5.114.0)
-  * [iOS 5.113.0](https://github.com/RevenueCat/purchases-ios/releases/tag/5.113.0)
-* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.1.0 ([`efce326`](https://github.com/RevenueCat/purchases-unity/commit/efce32673449faec7b345436266b785c7acc3081)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#502](https://github.com/RevenueCat/purchases/pull/502))
-* \[RENOVATE\] Update dependency revenuecat to v8.1.0 ([`9f13189`](https://github.com/RevenueCat/purchases-unity/commit/9f13189ce5171c98a735c5944536d12773639cfa)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#490](https://github.com/RevenueCat/purchases/pull/490))
-* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.11.0 ([`ab93f98`](https://github.com/RevenueCat/purchases-unity/commit/ab93f98080e3aa28aa60970fc9e52f3b6380318c)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#479](https://github.com/RevenueCat/purchases/pull/479))
-* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.0.0 ([`e7e95a5`](https://github.com/RevenueCat/purchases-unity/commit/e7e95a5fb43fc6ca6e91825be521fc742cf01ec0)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#423](https://github.com/RevenueCat/purchases/pull/423))
-* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 21.13.0 ([`fda9edb`](https://github.com/RevenueCat/purchases-unity/commit/fda9edb74f90effb8d490fd3e7f68c662e9bef4d)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#409](https://github.com/RevenueCat/purchases/pull/409))
+* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.4.0 ([`ee24688`](https://github.com/RevenueCat/purchases-unity/commit/ee24688e3aff34beaf9a0b1498b572aaf604617f)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#724](https://github.com/RevenueCat/purchases/pull/724))
+  * [Android 11.11.1](https://github.com/RevenueCat/purchases-android/releases/tag/11.11.1)
+  * [Android 11.11.0](https://github.com/RevenueCat/purchases-android/releases/tag/11.11.0)
+  * [iOS 5.115.1](https://github.com/RevenueCat/purchases-ios/releases/tag/5.115.1)
+  * [iOS 5.115.0](https://github.com/RevenueCat/purchases-ios/releases/tag/5.115.0)
+* ci: Update dependency revenuecat to v9.0.1 ([`861c591`](https://github.com/RevenueCat/purchases-unity/commit/861c591f0eda00aead76fb947477fd0c16bd3674)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#711](https://github.com/RevenueCat/purchases/pull/711))
+* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.3.0 ([`665372a`](https://github.com/RevenueCat/purchases-unity/commit/665372a7d031481d7fd6ce7f3e1ab6831b236a2e)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#663](https://github.com/RevenueCat/purchases/pull/663))
+* ci: Update dependency fastlane-plugin-revenuecat_internal to v0.11.1 ([`c61bbc1`](https://github.com/RevenueCat/purchases-unity/commit/c61bbc104c911bed54cbba742235a9f9bb863338)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#612](https://github.com/RevenueCat/purchases/pull/612))
+* \[AUTOMATIC BUMP\] Updates purchases-hybrid-common to 22.2.1 ([`d0230a2`](https://github.com/RevenueCat/purchases-unity/commit/d0230a2c9f54ec1cba037c9735ae870a92dc5bb2)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases#606](https://github.com/RevenueCat/purchases/pull/606))
 
 ### 🔄 Other Changes
-* ci: comment the release on the PRs it includes ([`4600a08`](https://github.com/RevenueCat/purchases-unity/commit/4600a08a004d6857abd2d7da545edd928c968d6a)) via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#436](https://github.com/RevenueCat/purchases/pull/436))
-* docs: document vc balance constaints in docstrings ([`2e93ca5`](https://github.com/RevenueCat/purchases-unity/commit/2e93ca5a51692b43ed7812cccd4e02547a7257ed)) via Will Taylor (@fire-at-will) ([RevenueCat/purchases#432](https://github.com/RevenueCat/purchases/pull/432))
-* ci: bump the CircleCI orb to 8.0.0 ([`337418a`](https://github.com/RevenueCat/purchases-unity/commit/337418ac553cc7a8d79b9cc9de7a5f100f62a103)) via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#422](https://github.com/RevenueCat/purchases/pull/422))
-* build: depend on purchases-hybrid-common-store-amazon explicitly in the hybrids ([`3845bc8`](https://github.com/RevenueCat/purchases-unity/commit/3845bc88e1d73c71937a4f455d4ddfcec2680348)) via Toni Rico (@tonidero) ([RevenueCat/purchases#416](https://github.com/RevenueCat/purchases/pull/416))
-* ci: remove the internal repo mirror workflows ([`77019e7`](https://github.com/RevenueCat/purchases-unity/commit/77019e7d7694142242603a1aeed27d1918b40725)) via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#415](https://github.com/RevenueCat/purchases/pull/415))
+* ci: update the sdks-common-config orb to 9.0.0 ([`698d994`](https://github.com/RevenueCat/purchases-unity/commit/698d994bae2f081289c948162f2471b260a95cdc)) via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#613](https://github.com/RevenueCat/purchases/pull/613))
+* ci: install gems frozen in the ios, unity and root configs ([`d1b5e59`](https://github.com/RevenueCat/purchases-unity/commit/d1b5e59891bc66ec25e234c362314893bdb8fb35)) via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#578](https://github.com/RevenueCat/purchases/pull/578))
